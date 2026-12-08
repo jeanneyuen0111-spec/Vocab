@@ -1,0 +1,2332 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拾字手帖</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&family=Zen+Maru+Gothic:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', 'Quicksand', sans-serif;
+            font-weight: 400;
+            background-color: #FAF8F5;
+            color: #4A4640;
+            letter-spacing: 0.02em;
+        }
+        h1, h2, h3, h4, button, label {
+            font-weight: 500;
+        }
+        .font-bold, .font-semibold, .font-extrabold, .font-black {
+            font-weight: 500 !important;
+        }
+        .card-surface {
+            background-color: #FFFFFF;
+            border: 1px solid #ECE6DD;
+            box-shadow: 0 8px 24px -6px rgba(138, 126, 114, 0.08);
+        }
+        .btn-sage {
+            background-color: #8FA893;
+            color: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+        .btn-sage:hover:not(:disabled) {
+            background-color: #7D9781;
+            transform: translateY(-1px);
+        }
+        .btn-sage:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .btn-milktea {
+            background-color: #C7B299;
+            color: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+        .btn-milktea:hover:not(:disabled) {
+            background-color: #B79F84;
+            transform: translateY(-1px);
+        }
+        .input-soft {
+            background-color: #FCFBF9;
+            border: 1px solid #ECE6DD;
+            color: #4A4640;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .input-soft:focus {
+            outline: none;
+            border-color: #8FA893;
+            background-color: #FFFFFF;
+        }
+        .fade-in {
+            animation: fadeIn 0.28s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .match-card {
+            transition: all 0.25s ease;
+        }
+        .match-card.selected {
+            background-color: #EDF3EE;
+            border-color: #8FA893;
+            color: #566E5A;
+            box-shadow: 0 2px 8px rgba(143, 168, 147, 0.18);
+        }
+        .match-card.matched {
+            background-color: #EDF3EE;
+            border-color: #8FA893;
+            color: #566E5A;
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+        .match-card.wrong {
+            background-color: #FDF3F2;
+            border-color: #D98A84;
+            color: #B85D51;
+            animation: gentleShake 0.35s ease-in-out;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF8F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #DDD5C9;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#EDF3EE] selection:text-[#4A4640]">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white/90 backdrop-blur-sm border-b border-[#ECE6DD] sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2.5 cursor-pointer" onclick="handleHeaderLogoClick()">
+                <svg class="w-5 h-5 text-[#8FA893]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+                <h1 class="text-xl sm:text-2xl text-[#4A4640] tracking-widest">拾字手帖</h1>
+            </div>
+            <div id="top-nav-controls" class="hidden flex items-center space-x-2 sm:space-x-3">
+                <span id="nav-user-badge" class="text-xs sm:text-sm text-[#7D766D] bg-[#FAF8F5] border border-[#ECE6DD] px-3 py-1 rounded-full"></span>
+                <button type="button" onclick="switchRoleView()" class="cursor-pointer text-xs sm:text-sm text-[#4A4640] bg-[#F3EFEA] hover:bg-[#E8E1D8] px-3 py-1.5 rounded-full transition-colors">切換身分</button>
+                <button type="button" onclick="logoutUser()" class="cursor-pointer text-xs sm:text-sm text-[#748F78] border border-[#8FA893]/50 hover:bg-[#EDF3EE] px-3 py-1.5 rounded-full transition-colors">登出</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="relative z-10 flex-grow max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- 頁面 1：登入與註冊 -->
+        <section id="view-auth" class="relative z-10 max-w-md mx-auto mt-6 sm:mt-12 card-surface rounded-3xl p-8 sm:p-10 fade-in">
+            <div class="text-center mb-7">
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EDF3EE] text-[#66806A] text-xs mb-3">
+                    <span>溫柔累積每一天</span>
+                </div>
+                <h2 id="auth-heading" class="text-2xl text-[#4A4640] tracking-wider">帳戶登入</h2>
+            </div>
+
+            <!-- 登入 / 註冊分頁切換 -->
+            <div class="grid grid-cols-2 gap-1.5 bg-[#FAF8F5] border border-[#ECE6DD] p-1 rounded-2xl mb-6">
+                <button type="button" id="tab-login-btn" onclick="setAuthMode(false)" class="cursor-pointer py-2.5 rounded-xl text-sm bg-white text-[#4A4640] shadow-sm transition-all">登入帳戶</button>
+                <button type="button" id="tab-register-btn" onclick="setAuthMode(true)" class="cursor-pointer py-2.5 rounded-xl text-sm text-[#7D766D] hover:text-[#4A4640] transition-all">註冊新帳戶</button>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label for="auth-username" class="block text-sm text-[#4A4640] mb-1.5">用戶名</label>
+                    <input type="text" id="auth-username" autocomplete="username" placeholder="請輸入您的用戶名" class="w-full px-4 py-3 rounded-2xl input-soft text-base">
+                </div>
+                <div>
+                    <label for="auth-password" class="block text-sm text-[#4A4640] mb-1.5">密碼</label>
+                    <input type="password" id="auth-password" autocomplete="current-password" placeholder="請輸入密碼" class="w-full px-4 py-3 rounded-2xl input-soft text-base">
+                </div>
+
+                <div id="auth-error-box" class="hidden text-sm text-[#B85D51] bg-[#FDF3F2] border border-[#F3D8D4] rounded-2xl px-4 py-2.5"></div>
+
+                <button type="button" id="auth-submit-btn" onclick="submitAuthForm()" class="cursor-pointer w-full btn-sage py-3.5 rounded-2xl text-base shadow-sm mt-2">登入</button>
+            </div>
+        </section>
+
+        <!-- 頁面 2：登入後身分選擇 -->
+        <section id="view-role-select" class="hidden relative z-10 max-w-xl mx-auto mt-10 sm:mt-16 text-center fade-in">
+            <p class="text-sm text-[#7D766D] mb-2">歡迎回來，<span id="role-welcome-name" class="text-[#4A4640]"></span></p>
+            <h2 class="text-2xl sm:text-3xl text-[#4A4640] mb-3 tracking-wide">身份選擇</h2>
+            <p class="text-xs sm:text-sm text-[#7D766D] mb-10">同一個帳戶可以隨時在上方切換老師模式或學生模式</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-md mx-auto">
+                <button type="button" id="btn-role-teacher" onclick="enterRole('teacher')" class="cursor-pointer card-surface rounded-3xl p-8 hover:border-[#8FA893] hover:-translate-y-1 transition-all flex flex-col items-center justify-center group">
+                    <div class="w-16 h-16 rounded-2xl bg-[#EDF3EE] text-[#748F78] flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl text-[#4A4640] mb-1">老師模式</span>
+                    <span class="text-xs text-[#7D766D]">建立課室、匯入單字與查看紀錄</span>
+                </button>
+
+                <button type="button" id="btn-role-student" onclick="enterRole('student')" class="cursor-pointer card-surface rounded-3xl p-8 hover:border-[#C7B299] hover:-translate-y-1 transition-all flex flex-col items-center justify-center group">
+                    <div class="w-16 h-16 rounded-2xl bg-[#F3EFEA] text-[#B39B7E] flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                            <path d="m15 5 4 4"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl text-[#4A4640] mb-1">學生模式</span>
+                    <span class="text-xs text-[#7D766D]">加入課室、單字測驗與造句練習</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 頁面 3：老師主控台（課室列表） -->
+        <section id="view-teacher-dashboard" class="hidden relative z-10 fade-in">
+            <div class="flex flex-wrap justify-between items-center gap-4 mb-8 pb-4 border-b border-[#ECE6DD]">
+                <div>
+                    <h2 class="text-2xl text-[#4A4640]">我的教學課室</h2>
+                    <p class="text-xs text-[#7D766D] mt-1">建立並管理您的專屬英文單字課室</p>
+                </div>
+                <button type="button" onclick="openCreateClassModal()" class="cursor-pointer btn-sage px-5 py-2.5 rounded-2xl text-sm shadow-sm">+ 建立課室</button>
+            </div>
+
+            <div id="teacher-class-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="col-span-full text-center py-12 text-sm text-[#7D766D]">載入課室資料中...</div>
+            </div>
+        </section>
+
+        <!-- 頁面 4：老師課室詳情 -->
+        <section id="view-teacher-classroom" class="hidden relative z-10 fade-in">
+            <button type="button" onclick="backToTeacherDashboard()" class="cursor-pointer text-sm text-[#7D766D] hover:text-[#4A4640] mb-5 inline-flex items-center transition-colors">
+                <span class="mr-1.5">←</span> 返回課室列表
+            </button>
+
+            <div class="card-surface rounded-3xl p-6 sm:p-8 mb-6 border-t-4 border-t-[#8FA893]">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="tc-room-title" class="text-2xl text-[#4A4640]">課室名稱</h2>
+                            <button type="button" onclick="openRenameClassModal()" class="cursor-pointer text-xs text-[#7D766D] hover:text-[#4A4640] bg-[#FAF8F5] border border-[#ECE6DD] px-2.5 py-1 rounded-full transition-colors">修改名稱</button>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-[#7D766D]">
+                            <span>課室邀請碼：</span>
+                            <span id="tc-room-code" class="font-mono text-base tracking-widest bg-[#FAF8F5] border border-[#ECE6DD] text-[#4A4640] px-3 py-0.5 rounded-xl select-all">------</span>
+                            <button type="button" onclick="copyRoomCode()" class="cursor-pointer text-xs bg-[#EDF3EE] text-[#66806A] hover:bg-[#E1ECE3] px-3 py-1 rounded-full transition-colors">複製代碼</button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="launchGame('teacher')" class="cursor-pointer btn-milktea px-5 py-2.5 rounded-2xl text-sm shadow-sm">老師測試遊戲 (2翻譯 / 1配對 / 1造句)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 左側 2 欄：批量匯入與單字列表 -->
+                <div class="lg:col-span-2 card-surface rounded-3xl p-6 sm:p-7">
+                    <h3 class="text-lg text-[#4A4640] mb-1">匯入單字清單</h3>
+                    <p class="text-xs text-[#7D766D] mb-4">請貼上單字清單（每行一個單字），格式為：<code class="bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-[#ECE6DD]">英文單字 (詞性) 中文意思</code></p>
+
+                    <textarea id="bulk-vocab-textarea" rows="5" class="w-full p-4 rounded-2xl input-soft text-sm leading-relaxed" placeholder="balance (v./n.) 平衡&#10;routine (n.) 日常習慣&#10;strain (n.) 壓力、精神負擔&#10;relax (v.) 放鬆"></textarea>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 mt-3 mb-7">
+                        <button type="button" onclick="handleBulkImportVocab()" class="cursor-pointer btn-sage px-5 py-2 rounded-2xl text-sm shadow-sm">新增至單字庫</button>
+                        <button type="button" onclick="clearAllVocab()" class="cursor-pointer text-xs text-[#D98A84] hover:underline">清空全部單字</button>
+                    </div>
+
+                    <div class="flex justify-between items-center mb-3 pb-2 border-b border-[#ECE6DD]">
+                        <h4 class="text-sm text-[#4A4640]">課室單字庫（共 <span id="tc-vocab-count">0</span> 個單字）</h4>
+                        <span class="text-xs text-[#7D766D]">至少需 5 個單字才可開始遊戲</span>
+                    </div>
+
+                    <div class="bg-[#FCFBF9] border border-[#ECE6DD] rounded-2xl overflow-hidden">
+                        <ul id="tc-vocab-list" class="max-h-80 overflow-y-auto divide-y divide-[#ECE6DD]">
+                            <li class="p-6 text-center text-sm text-[#7D766D]">尚未匯入任何單字</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 右側 1 欄：學生紀錄 -->
+                <div class="card-surface rounded-3xl p-6 sm:p-7 flex flex-col">
+                    <div class="mb-4 pb-2 border-b border-[#ECE6DD]">
+                        <h3 class="text-lg text-[#4A4640]">學生紀錄</h3>
+                        <p class="text-xs text-[#7D766D] mt-0.5">顯示已加入學生及完成遊玩次數</p>
+                    </div>
+
+                    <ul id="tc-student-records-list" class="space-y-2.5 flex-grow max-h-[28rem] overflow-y-auto">
+                        <li class="text-center py-8 text-sm text-[#7D766D]">尚無學生加入此課室</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 頁面 5：學生主控台（加入課室與課室列表） -->
+        <section id="view-student-dashboard" class="hidden relative z-10 fade-in">
+            <div class="card-surface rounded-3xl p-6 sm:p-8 mb-8">
+                <h2 class="text-xl text-[#4A4640] mb-1">加入課室</h2>
+                <p class="text-xs text-[#7D766D] mb-4">輸入老師提供的課室邀請碼或課室名稱即可加入練習（可加入多個課室）</p>
+                <div class="flex flex-col sm:flex-row gap-3 max-w-lg">
+                    <input type="text" id="student-join-code-input" maxlength="30" placeholder="請輸入課室邀請碼或名稱..." class="flex-grow px-4 py-3 rounded-2xl input-soft tracking-wider text-base">
+                    <button type="button" onclick="handleStudentJoinClass()" class="cursor-pointer btn-sage px-6 py-3 rounded-2xl text-sm shadow-sm whitespace-nowrap">加入課室</button>
+                </div>
+                <p id="student-join-msg" class="hidden text-xs mt-2.5"></p>
+            </div>
+
+            <div class="mb-4 flex items-center justify-between">
+                <h3 class="text-lg text-[#4A4640]">已加入的課室</h3>
+            </div>
+
+            <div id="student-class-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="col-span-full text-center py-12 text-sm text-[#7D766D]">載入中...</div>
+            </div>
+        </section>
+
+        <!-- 頁面 6：學生課室詳情（準備開始遊戲） -->
+        <section id="view-student-classroom" class="hidden relative z-10 max-w-2xl mx-auto mt-4 fade-in">
+            <button type="button" onclick="backToStudentDashboard()" class="cursor-pointer text-sm text-[#7D766D] hover:text-[#4A4640] mb-5 inline-flex items-center transition-colors">
+                <span class="mr-1.5">←</span> 返回我的課室
+            </button>
+
+            <div class="card-surface rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+                <div class="pointer-events-none absolute top-0 left-0 w-full h-1.5 bg-[#8FA893]"></div>
+                <p class="text-xs text-[#7D766D] mb-2">指導老師：<span id="sc-teacher-name"></span></p>
+                <h2 id="sc-room-title" class="text-2xl sm:text-3xl text-[#4A4640] mb-3">課室名稱</h2>
+                <p class="text-sm text-[#7D766D] mb-8">課室單字總數：<span id="sc-word-count" class="text-[#4A4640]">0</span> 個單字 ・ 必須全部做到啱為止才計算次數</p>
+
+                <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-md mx-auto mb-9">
+                    <div class="bg-[#FAF8F5] border border-[#ECE6DD] rounded-2xl p-4">
+                        <div class="text-xl text-[#748F78] mb-1">10 題</div>
+                        <div class="text-xs text-[#7D766D]">中翻英翻譯</div>
+                    </div>
+                    <div class="bg-[#FAF8F5] border border-[#ECE6DD] rounded-2xl p-4">
+                        <div class="text-xl text-[#748F78] mb-1">3 組</div>
+                        <div class="text-xs text-[#7D766D]">5對5 配對</div>
+                    </div>
+                    <div class="bg-[#FAF8F5] border border-[#ECE6DD] rounded-2xl p-4">
+                        <div class="text-xl text-[#748F78] mb-1">2 題</div>
+                        <div class="text-xs text-[#7D766D]">AI 造句批改</div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="launchGame('student')" class="cursor-pointer btn-sage px-12 py-3.5 rounded-full text-base shadow-sm">開始遊玩</button>
+
+                <div class="mt-6 text-xs text-[#7D766D]">
+                    您在此課室的完成紀錄：<span id="sc-completed-count" class="text-[#748F78] text-sm ml-1">0</span> 次
+                </div>
+            </div>
+        </section>
+
+        <!-- 頁面 7：測驗遊戲進行中 -->
+        <section id="view-game" class="hidden relative z-10 max-w-3xl mx-auto fade-in">
+            <div class="flex justify-between items-center mb-5">
+                <div class="flex items-center gap-2.5">
+                    <span id="game-mode-badge" class="text-xs bg-[#F3EFEA] text-[#4A4640] px-3 py-1 rounded-full">學生測驗</span>
+                    <span id="game-progress-text" class="text-xs sm:text-sm bg-[#EDF3EE] text-[#66806A] px-3.5 py-1 rounded-full">進度：1 / 15</span>
+                </div>
+                <button type="button" onclick="promptQuitGame()" class="cursor-pointer text-xs sm:text-sm text-[#7D766D] hover:text-[#D98A84] transition-colors">退出測驗</button>
+            </div>
+
+            <div class="card-surface rounded-3xl p-6 sm:p-10 min-h-[430px] flex flex-col justify-between">
+                <div class="text-center pb-5 border-b border-[#ECE6DD]">
+                    <h3 id="game-stage-heading" class="text-xl text-[#4A4640]">環節標題</h3>
+                    <p id="game-stage-desc" class="text-xs sm:text-sm text-[#7D766D] mt-1.5">作答說明</p>
+                </div>
+
+                <div id="game-stage-body" class="my-6 flex-grow flex flex-col items-center justify-center w-full"></div>
+
+                <div id="game-stage-footer" class="pt-2 flex flex-col items-center justify-center min-h-[52px]"></div>
+            </div>
+        </section>
+
+        <!-- 頁面 8：測驗完成畫面 -->
+        <section id="view-game-complete" class="hidden relative z-10 max-w-xl mx-auto mt-8 text-center fade-in">
+            <div class="card-surface rounded-3xl p-10 sm:p-12 border-t-4 border-t-[#8FA893]">
+                <div class="w-16 h-16 rounded-full bg-[#EDF3EE] text-[#748F78] flex items-center justify-center text-3xl mx-auto mb-5">✓</div>
+                <h2 class="text-2xl text-[#4A4640] mb-2">太棒了！全部做到啱為止</h2>
+                <p id="complete-summary-text" class="text-sm text-[#7D766D] mb-8">您的完成紀錄已自動儲存。</p>
+                <button type="button" onclick="returnAfterComplete()" class="cursor-pointer btn-sage px-10 py-3 rounded-full text-sm shadow-sm">返回課室</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 彈窗：建立新課室 -->
+    <div id="modal-create-class" class="fixed inset-0 bg-[#4A4640]/30 backdrop-blur-[2px] hidden flex items-center justify-center z-50 p-4">
+        <div class="card-surface rounded-3xl p-6 sm:p-7 max-w-sm w-full fade-in">
+            <h3 class="text-lg text-[#4A4640] mb-1">建立課室</h3>
+            <p class="text-xs text-[#7D766D] mb-4">為您的新課室取一個名稱</p>
+            <input type="text" id="input-new-class-name" placeholder="例如：中三英文核心單字班" class="w-full px-4 py-3 rounded-2xl input-soft text-sm mb-5">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-create-class')" class="cursor-pointer px-4 py-2 rounded-xl text-sm text-[#7D766D] hover:bg-[#FAF8F5]">取消</button>
+                <button type="button" onclick="confirmCreateClass()" class="cursor-pointer btn-sage px-5 py-2 rounded-xl text-sm">建立</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈窗：修改課室名稱 -->
+    <div id="modal-rename-class" class="fixed inset-0 bg-[#4A4640]/30 backdrop-blur-[2px] hidden flex items-center justify-center z-50 p-4">
+        <div class="card-surface rounded-3xl p-6 sm:p-7 max-w-sm w-full fade-in">
+            <h3 class="text-lg text-[#4A4640] mb-4">修改課室名稱</h3>
+            <input type="text" id="input-rename-class-name" class="w-full px-4 py-3 rounded-2xl input-soft text-sm mb-5">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-rename-class')" class="cursor-pointer px-4 py-2 rounded-xl text-sm text-[#7D766D] hover:bg-[#FAF8F5]">取消</button>
+                <button type="button" onclick="confirmRenameClass()" class="cursor-pointer btn-sage px-5 py-2 rounded-xl text-sm">儲存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈窗：編輯單字 -->
+    <div id="modal-edit-vocab" class="fixed inset-0 bg-[#4A4640]/30 backdrop-blur-[2px] hidden flex items-center justify-center z-50 p-4">
+        <div class="card-surface rounded-3xl p-6 sm:p-7 max-w-sm w-full fade-in">
+            <h3 class="text-lg text-[#4A4640] mb-4">編輯單字內容</h3>
+            <div class="space-y-3 mb-5">
+                <div>
+                    <label class="block text-xs text-[#7D766D] mb-1">英文單字</label>
+                    <input type="text" id="edit-vocab-word" class="w-full px-3.5 py-2.5 rounded-2xl input-soft text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs text-[#7D766D] mb-1">詞性（例如 (v./n.)）</label>
+                    <input type="text" id="edit-vocab-pos" class="w-full px-3.5 py-2.5 rounded-2xl input-soft text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs text-[#7D766D] mb-1">中文意思</label>
+                    <input type="text" id="edit-vocab-meaning" class="w-full px-3.5 py-2.5 rounded-2xl input-soft text-sm">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-edit-vocab')" class="cursor-pointer px-4 py-2 rounded-xl text-sm text-[#7D766D] hover:bg-[#FAF8F5]">取消</button>
+                <button type="button" onclick="confirmEditVocab()" class="cursor-pointer btn-sage px-5 py-2 rounded-xl text-sm">儲存修改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈窗：批改分析中 -->
+    <div id="modal-ai-grading" class="fixed inset-0 bg-[#4A4640]/25 backdrop-blur-[2px] hidden flex items-center justify-center z-50 p-4">
+        <div class="card-surface rounded-3xl p-8 max-w-xs w-full text-center fade-in">
+            <div class="w-10 h-10 border-2 border-[#ECE6DD] border-t-[#8FA893] rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="text-base text-[#4A4640] mb-1">正在細心優化你的句子...</p>
+            <p class="text-xs text-[#7D766D]">檢查文法、拼字與詞彙升級</p>
+        </div>
+    </div>
+
+    <!-- 輕提示 Toast -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <!-- 主應用程式腳本 -->
+    <script>
+        (function () {
+            "use strict";
+
+            // =========================================================================
+            // 1. 全域狀態、安全存檔與背景雲端同步（Firebase Firestore）
+            // =========================================================================
+            var appId = typeof window.__app_id !== "undefined" && window.__app_id ? window.__app_id : "japanese-vocab-app";
+            var fb = {
+                ready: false,
+                db: null,
+                auth: null,
+                fns: null
+            };
+            var isRegisterMode = false;
+            var editingVocabIndex = -1;
+
+            var state = {
+                currentUser: null,
+                currentRole: null,
+                activeClassroomId: null,
+                activeClassroomData: null,
+                roomUnsubscribe: null,
+                listUnsubscribe: null,
+                game: null
+            };
+
+            var LOCAL_USERS_KEY = "vocab_users_" + appId;
+            var LOCAL_ROOMS_KEY = "vocab_rooms_" + appId;
+            var memoryStorageFallback = {};
+
+            var safeStorage = {
+                getItem: function (key) {
+                    try {
+                        var val = window.localStorage.getItem(key);
+                        if (val !== null) {
+                            memoryStorageFallback[key] = val;
+                            return val;
+                        }
+                    } catch (e) {}
+                    return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+                        ? memoryStorageFallback[key]
+                        : null;
+                },
+                setItem: function (key, value) {
+                    memoryStorageFallback[key] = value;
+                    try {
+                        window.localStorage.setItem(key, value);
+                    } catch (e) {}
+                }
+            };
+
+            function getLocalUsers() {
+                try { return JSON.parse(safeStorage.getItem(LOCAL_USERS_KEY) || "{}"); } catch (e) { return {}; }
+            }
+            function saveLocalUsers(obj) {
+                try { safeStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(obj)); } catch (e) {}
+            }
+            function getLocalRooms() {
+                try { return JSON.parse(safeStorage.getItem(LOCAL_ROOMS_KEY) || "{}"); } catch (e) { return {}; }
+            }
+            function saveLocalRooms(obj) {
+                try { safeStorage.setItem(LOCAL_ROOMS_KEY, JSON.stringify(obj)); } catch (e) {}
+            }
+
+            function withTimeout(promise, ms) {
+                return Promise.race([
+                    promise,
+                    new Promise(function (_, reject) {
+                        setTimeout(function () { reject(new Error("timeout")); }, ms || 2500);
+                    })
+                ]);
+            }
+
+            function initFirebaseInBackground() {
+                try {
+                    if (typeof window.__firebase_config === "undefined" || !window.__firebase_config) return;
+                    var firebaseConfig = JSON.parse(window.__firebase_config);
+
+                    Promise.all([
+                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+                    ]).then(function (mods) {
+                        var appMod = mods[0];
+                        var authMod = mods[1];
+                        var fsMod = mods[2];
+
+                        var app = appMod.initializeApp(firebaseConfig);
+                        var auth = authMod.getAuth(app);
+                        var db = fsMod.getFirestore(app);
+
+                        var authPromise = (typeof window.__initial_auth_token !== "undefined" && window.__initial_auth_token)
+                            ? authMod.signInWithCustomToken(auth, window.__initial_auth_token)
+                            : authMod.signInAnonymously(auth);
+
+                        return withTimeout(authPromise, 3000).then(function () {
+                            fb.auth = auth;
+                            fb.db = db;
+                            fb.fns = fsMod;
+                            fb.ready = true;
+                        });
+                    }).catch(function () {
+                        fb.ready = false;
+                    });
+                } catch (e) {
+                    fb.ready = false;
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function showView(viewId) {
+                var views = [
+                    "view-auth",
+                    "view-role-select",
+                    "view-teacher-dashboard",
+                    "view-teacher-classroom",
+                    "view-student-dashboard",
+                    "view-student-classroom",
+                    "view-game",
+                    "view-game-complete"
+                ];
+                for (var i = 0; i < views.length; i++) {
+                    var el = document.getElementById(views[i]);
+                    if (el) {
+                        if (views[i] === viewId) {
+                            el.classList.remove("hidden");
+                        } else {
+                            el.classList.add("hidden");
+                        }
+                    }
+                }
+                var topNav = document.getElementById("top-nav-controls");
+                if (topNav) {
+                    if (viewId === "view-auth") {
+                        topNav.classList.add("hidden");
+                    } else {
+                        topNav.classList.remove("hidden");
+                    }
+                }
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            window.openModal = function (id) {
+                var el = document.getElementById(id);
+                if (el) el.classList.remove("hidden");
+            };
+
+            window.closeModal = function (id) {
+                var el = document.getElementById(id);
+                if (el) el.classList.add("hidden");
+            };
+
+            function showToast(msg, isWarning) {
+                var container = document.getElementById("toast-container");
+                if (!container) return;
+                var el = document.createElement("div");
+                el.className = "px-5 py-2.5 rounded-full text-xs sm:text-sm shadow-md border transition-all fade-in " + (
+                    isWarning
+                        ? "bg-[#FDF3F2] text-[#B85D51] border-[#F3D8D4]"
+                        : "bg-white text-[#4A4640] border-[#ECE6DD]"
+                );
+                el.textContent = msg;
+                container.appendChild(el);
+                setTimeout(function () {
+                    el.style.opacity = "0";
+                    setTimeout(function () { el.remove(); }, 250);
+                }, 2600);
+            }
+
+            function showAuthError(msg) {
+                var box = document.getElementById("auth-error-box");
+                if (!box) return;
+                box.textContent = msg;
+                box.classList.remove("hidden");
+            }
+
+            // =========================================================================
+            // 2. 登入、註冊與身份選擇
+            // =========================================================================
+            window.setAuthMode = function (register) {
+                isRegisterMode = !!register;
+                var heading = document.getElementById("auth-heading");
+                var tabLogin = document.getElementById("tab-login-btn");
+                var tabReg = document.getElementById("tab-register-btn");
+                var submitBtn = document.getElementById("auth-submit-btn");
+                var errBox = document.getElementById("auth-error-box");
+
+                if (errBox) errBox.classList.add("hidden");
+
+                if (isRegisterMode) {
+                    if (heading) heading.textContent = "註冊新帳戶";
+                    if (submitBtn) submitBtn.textContent = "建立帳戶並進入";
+                    if (tabReg) tabReg.className = "cursor-pointer py-2.5 rounded-xl text-sm bg-white text-[#4A4640] shadow-sm transition-all";
+                    if (tabLogin) tabLogin.className = "cursor-pointer py-2.5 rounded-xl text-sm text-[#7D766D] hover:text-[#4A4640] transition-all";
+                } else {
+                    if (heading) heading.textContent = "帳戶登入";
+                    if (submitBtn) submitBtn.textContent = "登入";
+                    if (tabLogin) tabLogin.className = "cursor-pointer py-2.5 rounded-xl text-sm bg-white text-[#4A4640] shadow-sm transition-all";
+                    if (tabReg) tabReg.className = "cursor-pointer py-2.5 rounded-xl text-sm text-[#7D766D] hover:text-[#4A4640] transition-all";
+                }
+            };
+
+            window.submitAuthForm = async function () {
+                var usernameInput = document.getElementById("auth-username");
+                var passwordInput = document.getElementById("auth-password");
+                var submitBtn = document.getElementById("auth-submit-btn");
+                var errBox = document.getElementById("auth-error-box");
+
+                if (errBox) errBox.classList.add("hidden");
+
+                var rawUsername = (usernameInput ? usernameInput.value : "").trim();
+                var password = (passwordInput ? passwordInput.value : "").trim();
+
+                if (!rawUsername || !password) {
+                    showAuthError("請輸入用戶名與密碼。");
+                    return;
+                }
+
+                var userKey = rawUsername.toLowerCase();
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = isRegisterMode ? "註冊中..." : "登入中...";
+                }
+
+                try {
+                    var localUsers = getLocalUsers();
+                    var remoteUser = null;
+
+                    if (fb.ready && fb.db && fb.fns) {
+                        try {
+                            var userRef = fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "users", userKey);
+                            var snap = await withTimeout(fb.fns.getDoc(userRef), 2000);
+                            if (snap && snap.exists()) {
+                                remoteUser = snap.data();
+                            }
+                        } catch (e) {}
+                    }
+
+                    var existingUser = remoteUser || localUsers[userKey] || null;
+
+                    if (isRegisterMode) {
+                        if (existingUser) {
+                            showAuthError("此用戶名稱已被註冊，請使用其他名稱或直接登入");
+                            return;
+                        }
+                        var newUserObj = {
+                            username: rawUsername,
+                            password: password,
+                            createdAt: Date.now()
+                        };
+                        localUsers[userKey] = newUserObj;
+                        saveLocalUsers(localUsers);
+
+                        if (fb.ready && fb.db && fb.fns) {
+                            try {
+                                var newRef = fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "users", userKey);
+                                await withTimeout(fb.fns.setDoc(newRef, newUserObj), 2000);
+                            } catch (e) {}
+                        }
+
+                        state.currentUser = newUserObj;
+                        showToast("歡迎加入，" + rawUsername + "！");
+                    } else {
+                        if (!existingUser) {
+                            showAuthError("此帳戶尚未註冊，請先註冊新帳戶");
+                            return;
+                        }
+                        if (existingUser.password !== password) {
+                            showAuthError("密碼錯誤，請再試一次");
+                            return;
+                        }
+
+                        localUsers[userKey] = existingUser;
+                        saveLocalUsers(localUsers);
+
+                        state.currentUser = existingUser;
+                        showToast("歡迎回來，" + existingUser.username + "！");
+                    }
+
+                    var badge = document.getElementById("nav-user-badge");
+                    var welcomeName = document.getElementById("role-welcome-name");
+                    if (badge) badge.textContent = state.currentUser.username;
+                    if (welcomeName) welcomeName.textContent = state.currentUser.username;
+                    showView("view-role-select");
+                } catch (err) {
+                    showAuthError("操作時發生未預期錯誤，請再試一次。");
+                } finally {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = isRegisterMode ? "建立帳戶並進入" : "登入";
+                    }
+                }
+            };
+
+            window.switchRoleView = function () {
+                if (!state.currentUser) {
+                    showView("view-auth");
+                    return;
+                }
+                if (state.roomUnsubscribe) { state.roomUnsubscribe(); state.roomUnsubscribe = null; }
+                if (state.listUnsubscribe) { state.listUnsubscribe(); state.listUnsubscribe = null; }
+                state.currentRole = null;
+                showView("view-role-select");
+            };
+
+            window.logoutUser = function () {
+                if (state.roomUnsubscribe) { state.roomUnsubscribe(); state.roomUnsubscribe = null; }
+                if (state.listUnsubscribe) { state.listUnsubscribe(); state.listUnsubscribe = null; }
+                state.currentUser = null;
+                state.currentRole = null;
+                state.activeClassroomId = null;
+                state.activeClassroomData = null;
+                state.game = null;
+
+                var uInput = document.getElementById("auth-username");
+                var pInput = document.getElementById("auth-password");
+                if (uInput) uInput.value = "";
+                if (pInput) pInput.value = "";
+                window.setAuthMode(false);
+                showView("view-auth");
+                showToast("已安全登出");
+            };
+
+            window.handleHeaderLogoClick = function () {
+                if (!state.currentUser) {
+                    showView("view-auth");
+                } else if (!state.currentRole) {
+                    showView("view-role-select");
+                } else if (state.currentRole === "teacher") {
+                    window.backToTeacherDashboard();
+                } else {
+                    window.backToStudentDashboard();
+                }
+            };
+
+            window.enterRole = function (role) {
+                if (!state.currentUser) {
+                    showView("view-auth");
+                    return;
+                }
+                state.currentRole = role;
+                var badge = document.getElementById("nav-user-badge");
+                if (badge) {
+                    badge.textContent = state.currentUser.username + "・" + (role === "teacher" ? "老師模式" : "學生模式");
+                }
+                if (role === "teacher") {
+                    loadTeacherDashboard();
+                    showView("view-teacher-dashboard");
+                } else {
+                    loadStudentDashboard();
+                    showView("view-student-dashboard");
+                }
+            };
+
+            // =========================================================================
+            // 3. 老師模式：建立課室、匯入單字清單、學生紀錄
+            // =========================================================================
+            function generateRoomCode() {
+                var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+                var code = "";
+                for (var i = 0; i < 6; i++) {
+                    code += chars[Math.floor(Math.random() * chars.length)];
+                }
+                return code;
+            }
+
+            function loadTeacherDashboard() {
+                if (state.listUnsubscribe) { state.listUnsubscribe(); state.listUnsubscribe = null; }
+                var uname = state.currentUser.username;
+
+                var renderGrid = function (roomsList) {
+                    var grid = document.getElementById("teacher-class-grid");
+                    if (!grid) return;
+                    var myRooms = roomsList.filter(function (r) { return r.teacherUsername === uname; })
+                        .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+
+                    if (myRooms.length === 0) {
+                        grid.innerHTML = '<div class="col-span-full text-center py-12 text-sm text-[#7D766D] card-surface rounded-3xl">尚未建立任何課室，請點擊右上角「+ 建立課室」開始。</div>';
+                        return;
+                    }
+
+                    grid.innerHTML = myRooms.map(function (room) {
+                        var vocabCount = Array.isArray(room.vocabList) ? room.vocabList.length : 0;
+                        var studentCount = room.studentRecords ? Object.keys(room.studentRecords).length : 0;
+                        return (
+                            '<div onclick="openTeacherClassroom(\'' + escapeHtml(room.id) + '\')" class="cursor-pointer card-surface rounded-3xl p-6 hover:border-[#8FA893] hover:-translate-y-0.5 transition-all flex flex-col justify-between">' +
+                                '<div>' +
+                                    '<div class="flex justify-between items-start gap-2 mb-3">' +
+                                        '<h3 class="text-lg text-[#4A4640] line-clamp-1">' + escapeHtml(room.name) + '</h3>' +
+                                        '<span class="font-mono text-xs bg-[#FAF8F5] border border-[#ECE6DD] text-[#66806A] px-2.5 py-0.5 rounded-full shrink-0">' + escapeHtml(room.code) + '</span>' +
+                                    '</div>' +
+                                    '<p class="text-xs text-[#7D766D]">單字數量：' + vocabCount + ' 個 ・ 已加入學生：' + studentCount + ' 人</p>' +
+                                '</div>' +
+                                '<div class="mt-5 pt-3 border-t border-[#ECE6DD] flex justify-between items-center text-xs text-[#748F78]">' +
+                                    '<span>進入管理單字與紀錄</span>' +
+                                    '<span>→</span>' +
+                                '</div>' +
+                            '</div>'
+                        );
+                    }).join("");
+                };
+
+                renderGrid(Object.values(getLocalRooms()));
+
+                if (fb.ready && fb.db && fb.fns) {
+                    try {
+                        var colRef = fb.fns.collection(fb.db, "artifacts", appId, "public", "data", "classrooms");
+                        state.listUnsubscribe = fb.fns.onSnapshot(colRef, function (snapshot) {
+                            var roomsObj = getLocalRooms();
+                            snapshot.forEach(function (d) {
+                                roomsObj[d.id] = Object.assign({ id: d.id }, d.data());
+                            });
+                            saveLocalRooms(roomsObj);
+                            renderGrid(Object.values(roomsObj));
+                        }, function () {});
+                    } catch (e) {}
+                }
+            }
+
+            window.openCreateClassModal = function () {
+                var input = document.getElementById("input-new-class-name");
+                if (input) input.value = "";
+                window.openModal("modal-create-class");
+            };
+
+            window.confirmCreateClass = async function () {
+                var input = document.getElementById("input-new-class-name");
+                var name = (input ? input.value : "").trim();
+                if (!name) {
+                    showToast("請輸入課室名稱", true);
+                    return;
+                }
+                var id = "room_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+                var code = generateRoomCode();
+                var newRoom = {
+                    id: id,
+                    code: code,
+                    name: name,
+                    teacherUsername: state.currentUser.username,
+                    vocabList: [],
+                    studentRecords: {},
+                    createdAt: Date.now()
+                };
+
+                var roomsObj = getLocalRooms();
+                roomsObj[id] = newRoom;
+                saveLocalRooms(roomsObj);
+
+                if (fb.ready && fb.db && fb.fns) {
+                    try {
+                        await withTimeout(fb.fns.setDoc(fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "classrooms", id), newRoom), 2000);
+                    } catch (e) {}
+                }
+
+                window.closeModal("modal-create-class");
+                showToast("已建立課室「" + name + "」");
+                window.openTeacherClassroom(id);
+            };
+
+            window.openTeacherClassroom = function (roomId) {
+                state.activeClassroomId = roomId;
+                if (state.roomUnsubscribe) { state.roomUnsubscribe(); state.roomUnsubscribe = null; }
+
+                var renderRoom = function (room) {
+                    if (!room) return;
+                    state.activeClassroomData = room;
+                    document.getElementById("tc-room-title").textContent = room.name;
+                    document.getElementById("tc-room-code").textContent = room.code;
+
+                    var vocabList = Array.isArray(room.vocabList) ? room.vocabList : [];
+                    document.getElementById("tc-vocab-count").textContent = vocabList.length;
+
+                    var listEl = document.getElementById("tc-vocab-list");
+                    if (vocabList.length === 0) {
+                        listEl.innerHTML = '<li class="p-6 text-center text-sm text-[#7D766D]">尚未匯入任何單字</li>';
+                    } else {
+                        listEl.innerHTML = vocabList.map(function (item, idx) {
+                            return (
+                                '<li class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-white transition-colors">' +
+                                    '<div class="flex flex-wrap items-baseline gap-2">' +
+                                        '<span class="text-base text-[#4A4640]">' + escapeHtml(item.word) + '</span>' +
+                                        '<span class="text-xs text-[#748F78] bg-[#EDF3EE] px-2 py-0.5 rounded-full">' + escapeHtml(item.pos) + '</span>' +
+                                        '<span class="text-sm text-[#7D766D]">' + escapeHtml(item.meaning) + '</span>' +
+                                    '</div>' +
+                                    '<div class="flex items-center gap-3 shrink-0">' +
+                                        '<button type="button" onclick="openEditVocabModal(' + idx + ')" class="cursor-pointer text-xs text-[#748F78] hover:underline">編輯</button>' +
+                                        '<button type="button" onclick="removeVocabAt(' + idx + ')" class="cursor-pointer text-xs text-[#D98A84] hover:underline">刪除</button>' +
+                                    '</div>' +
+                                '</li>'
+                            );
+                        }).join("");
+                    }
+
+                    var recordsEl = document.getElementById("tc-student-records-list");
+                    var records = room.studentRecords || {};
+                    var entries = Object.entries(records);
+                    if (entries.length === 0) {
+                        recordsEl.innerHTML = '<li class="text-center py-8 text-sm text-[#7D766D]">尚無學生加入此課室</li>';
+                    } else {
+                        recordsEl.innerHTML = entries.map(function (entry) {
+                            var studentName = entry[0];
+                            var count = entry[1];
+                            return (
+                                '<li class="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#FAF8F5] border border-[#ECE6DD]">' +
+                                    '<span class="text-sm text-[#4A4640]">' + escapeHtml(studentName) + '</span>' +
+                                    '<span class="text-sm text-[#66806A] bg-[#EDF3EE] px-3 py-0.5 rounded-full">' + escapeHtml(studentName) + ' - ' + count + '</span>' +
+                                '</li>'
+                            );
+                        }).join("");
+                    }
+                };
+
+                var localRooms = getLocalRooms();
+                if (localRooms[roomId]) renderRoom(localRooms[roomId]);
+
+                if (fb.ready && fb.db && fb.fns) {
+                    try {
+                        var roomRef = fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "classrooms", roomId);
+                        state.roomUnsubscribe = fb.fns.onSnapshot(roomRef, function (snap) {
+                            if (snap.exists()) {
+                                var data = Object.assign({ id: snap.id }, snap.data());
+                                var roomsObj = getLocalRooms();
+                                roomsObj[roomId] = data;
+                                saveLocalRooms(roomsObj);
+                                renderRoom(data);
+                            }
+                        }, function () {});
+                    } catch (e) {}
+                }
+
+                showView("view-teacher-classroom");
+            };
+
+            window.backToTeacherDashboard = function () {
+                if (state.roomUnsubscribe) { state.roomUnsubscribe(); state.roomUnsubscribe = null; }
+                loadTeacherDashboard();
+                showView("view-teacher-dashboard");
+            };
+
+            window.openRenameClassModal = function () {
+                if (!state.activeClassroomData) return;
+                document.getElementById("input-rename-class-name").value = state.activeClassroomData.name;
+                window.openModal("modal-rename-class");
+            };
+
+            window.confirmRenameClass = async function () {
+                var newName = (document.getElementById("input-rename-class-name").value || "").trim();
+                if (!newName || !state.activeClassroomData) return;
+                var roomId = state.activeClassroomData.id;
+
+                var roomsObj = getLocalRooms();
+                if (roomsObj[roomId]) {
+                    roomsObj[roomId].name = newName;
+                    saveLocalRooms(roomsObj);
+                    window.openTeacherClassroom(roomId);
+                }
+                if (fb.ready && fb.db && fb.fns) {
+                    try {
+                        await withTimeout(fb.fns.updateDoc(fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "classrooms", roomId), { name: newName }), 2000);
+                    } catch (e) {}
+                }
+                window.closeModal("modal-rename-class");
+                showToast("課室名稱已更新");
+            };
+
+            window.copyRoomCode = function () {
+                var code = state.activeClassroomData ? state.activeClassroomData.code : "";
+                if (!code) return;
+                var temp = document.createElement("textarea");
+                temp.value = code;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand("copy");
+                temp.remove();
+                showToast("已複製課室邀請碼：" + code);
+            };
+
+            window.handleBulkImportVocab = async function () {
+                var textarea = document.getElementById("bulk-vocab-textarea");
+                var rawText = (textarea ? textarea.value : "").trim();
+                if (!rawText || !state.activeClassroomData) {
+                    showToast("請先貼上單字清單內容", true);
+                    return;
+                }
+
+                var lines = rawText.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+                var parsedItems = [];
+
+                for (var i = 0; i < lines.length; i++) {
+                    var match = lines[i].match(/^([a-zA-Z\s'-]+?)\s*[\(（]([^\)）]+)[\)）]\s*(.+)$/);
+                    if (match) {
+                        parsedItems.push({
+                            word: match[1].trim(),
+                            pos: "(" + match[2].trim() + ")",
+                            meaning: match[3].trim()
+                        });
+                    }
+                }
+
+                if (parsedItems.length === 0) {
+                    showToast("格式未能辨識，請依照：balance (v./n.) 平衡", true);
+                    return;
+                }
+
+                var roomId = state.activeClassroomData.id;
+                var existingList = Array.isArray(state.activeClassroomData.vocabList) ? state.activeClassroomData.vocabList.slice() : [];
+                var updatedList = existingList.concat(parsedItems);
+
+                var roomsObj = getLocalRooms();
+                if (roomsObj[roomId]) {
+                    roomsObj[roomId].vocabList = updatedList;
+                    saveLocalRooms(roomsObj);
+                    window.openTeacherClassroom(roomId);
+                }
+
+                if (fb.ready && fb.db && fb.fns) {
+                    try {
+                        await withTimeout(fb.fns.updateDoc(fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "classrooms", roomId), { vocabList: updatedList }), 2000);
+                    } catch (e) {}
+                }
+
+                textarea.value = "";
+                showToast("成功匯入 " + parsedItems.length + " 個單字！");
+            };
+
+            window.openEditVocabModal = function (index) {
+                if (!state.activeClassroomData || !Array.isArray(state.activeClassroomData.vocabList)) return;
+                var item = state.activeClassroomData.vocabList[index];
+                if (!item) return;
+                editingVocabIndex = index;
+                document.getElementById("edit-vocab-word").value = item.word || "";
+                document.getElementById("edit-vocab-pos").value = item.pos || "";
+                document.getElementById("edit-vocab-meaning").value = item.meaning || "";
+                window.openModal("modal-edit-vocab");
+            };
+
+            window.confirmEditVocab = async function () {
+                if (!state.activeClassroomData || editingVocabIndex < 0) return;
+                var word = (document.getElementById("edit-vocab-word").value || "").trim();
+                var pos = (document.getElementById("edit-vocab-pos").value || "").trim();
+                var meaning = (document.getElementById("edit-vocab-meaning").value || "").trim();
+                if (!word || !pos || !meaning) {
+                    showToast("請完整填寫單字、詞性與中文意思", true);
+                    return;
+                }
+                if (!pos.startsWith("(")) pos = "(" + pos + ")";
+                var roomId = state.activeClassroomData.id;
+                var list = (state.activeClassroomData.vocabList || []).slice();
+                list[editingVocabIndex] = { word: word, pos: pos, meaning: meaning };
+
+                var roomsObj = getLocalRooms();
+                if (roomsObj[roomId]) {
+                    roomsObj[roomId].vocabList = list;
+                    saveLocalRooms(roomsObj);
+                    window.openTeacherClassroom(roomId);
+                }
+                if (fb.ready && fb.db && fb.fns) {
+                    try {
+                        await withTimeout(fb.fns.updateDoc(fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "classrooms", roomId), { vocabList: list }), 2000);
+                    } catch (e) {}
+                }
+                window.closeModal("modal-edit-vocab");
+                showToast("單字已更新");
+            };
+
+            window.removeVocabAt = async function (index) {
+                if (!state.activeClassroomData) return;
+                var roomId = state.activeClassroomData.id;
+                var list = (state.activeClassroomData.vocabList || []).slice();
+                list.splice(index, 1);
+
+                var roomsObj = getLocalRooms();
+                if (roomsObj[roomId]) {
+                    roomsObj[roomId].vocabList = list;
+                    saveLocalRooms(roomsObj);
+                    window.openTeacherClassroom(roomId);
+                }
+                if (fb.ready && fb.db && fb.fns) {
+                    try {
+                        await withTimeout(fb.fns.updateDoc(fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "classrooms", roomId), { vocabList: list }), 2000);
+                    } catch (e) {}
+                }
+            };
+
+            window.clearAllVocab = async function () {
+                if (!state.activeClassroomData) return;
+                var roomId = state.activeClassroomData.id;
+                var roomsObj = getLocalRooms();
+                if (roomsObj[roomId]) {
+                    roomsObj[roomId].vocabList = [];
+                    saveLocalRooms(roomsObj);
+                    window.openTeacherClassroom(roomId);
+                }
+                if (fb.ready && fb.db && fb.fns) {
+                    try {
+                        await withTimeout(fb.fns.updateDoc(fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "classrooms", roomId), { vocabList: [] }), 2000);
+                    } catch (e) {}
+                }
+                showToast("已清空全部單字");
+            };
+
+            // =========================================================================
+            // 4. 學生模式：加入課室與課室列表
+            // =========================================================================
+            function loadStudentDashboard() {
+                if (state.listUnsubscribe) { state.listUnsubscribe(); state.listUnsubscribe = null; }
+                var uname = state.currentUser.username;
+
+                var renderStudentRooms = function (roomsList) {
+                    var grid = document.getElementById("student-class-grid");
+                    if (!grid) return;
+                    var joinedRooms = roomsList.filter(function (r) {
+                        return r.studentRecords && Object.prototype.hasOwnProperty.call(r.studentRecords, uname);
+                    });
+
+                    if (joinedRooms.length === 0) {
+                        grid.innerHTML = '<div class="col-span-full text-center py-12 text-sm text-[#7D766D] card-surface rounded-3xl">尚未加入任何課室，請在上方輸入課室邀請碼加入。</div>';
+                        return;
+                    }
+
+                    grid.innerHTML = joinedRooms.map(function (room) {
+                        var vocabCount = Array.isArray(room.vocabList) ? room.vocabList.length : 0;
+                        var playCount = room.studentRecords[uname] || 0;
+                        return (
+                            '<div onclick="openStudentClassroom(\'' + escapeHtml(room.id) + '\')" class="cursor-pointer card-surface rounded-3xl p-6 hover:border-[#C7B299] hover:-translate-y-0.5 transition-all flex flex-col justify-between">' +
+                                '<div>' +
+                                    '<div class="flex justify-between items-start gap-2 mb-2">' +
+                                        '<h3 class="text-lg text-[#4A4640] line-clamp-1">' + escapeHtml(room.name) + '</h3>' +
+                                        '<span class="text-xs bg-[#EDF3EE] text-[#66806A] px-2.5 py-0.5 rounded-full shrink-0">完成 ' + playCount + ' 次</span>' +
+                                    '</div>' +
+                                    '<p class="text-xs text-[#7D766D]">老師：' + escapeHtml(room.teacherUsername) + ' ・ 單字數：' + vocabCount + '</p>' +
+                                '</div>' +
+                                '<div class="mt-5 pt-3 border-t border-[#ECE6DD] flex justify-between items-center text-xs text-[#B39B7E]">' +
+                                    '<span>進入課室開始練習</span>' +
+                                    '<span>→</span>' +
+                                '</div>' +
+                            '</div>'
+                        );
+                    }).join("");
+                };
+
+                renderStudentRooms(Object.values(getLocalRooms()));
+
+                if (fb.ready && fb.db && fb.fns) {
+                    try {
+                        var colRef = fb.fns.collection(fb.db, "artifacts", appId, "public", "data", "classrooms");
+                        state.listUnsubscribe = fb.fns.onSnapshot(colRef, function (snapshot) {
+                            var roomsObj = getLocalRooms();
+                            snapshot.forEach(function (d) {
+                                roomsObj[d.id] = Object.assign({ id: d.id }, d.data());
+                            });
+                            saveLocalRooms(roomsObj);
+                            renderStudentRooms(Object.values(roomsObj));
+                        }, function () {});
+                    } catch (e) {}
+                }
+            }
+
+            window.handleStudentJoinClass = async function () {
+                var input = document.getElementById("student-join-code-input");
+                var msgEl = document.getElementById("student-join-msg");
+                var queryStr = (input ? input.value : "").trim();
+                if (!queryStr) return;
+
+                var uname = state.currentUser.username;
+                var roomsObj = getLocalRooms();
+
+                if (fb.ready && fb.db && fb.fns) {
+                    try {
+                        var snap = await withTimeout(fb.fns.getDocs(fb.fns.collection(fb.db, "artifacts", appId, "public", "data", "classrooms")), 2000);
+                        snap.forEach(function (d) {
+                            roomsObj[d.id] = Object.assign({ id: d.id }, d.data());
+                        });
+                        saveLocalRooms(roomsObj);
+                    } catch (e) {}
+                }
+
+                var matched = Object.values(roomsObj).find(function (r) {
+                    return (r.code && r.code.toLowerCase() === queryStr.toLowerCase()) ||
+                           (r.name && r.name.toLowerCase() === queryStr.toLowerCase());
+                });
+
+                if (!matched) {
+                    if (msgEl) {
+                        msgEl.textContent = "找不到對應的課室，請確認課室邀請碼或課室名稱是否正確。";
+                        msgEl.className = "text-xs mt-2.5 text-[#B85D51]";
+                        msgEl.classList.remove("hidden");
+                    }
+                    return;
+                }
+
+                var records = matched.studentRecords || {};
+                if (!Object.prototype.hasOwnProperty.call(records, uname)) {
+                    records[uname] = 0;
+                    matched.studentRecords = records;
+                    roomsObj[matched.id] = matched;
+                    saveLocalRooms(roomsObj);
+
+                    if (fb.ready && fb.db && fb.fns) {
+                        try {
+                            var updatePayload = {};
+                            updatePayload["studentRecords." + uname] = 0;
+                            await withTimeout(fb.fns.updateDoc(fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "classrooms", matched.id), updatePayload), 2000);
+                        } catch (e) {}
+                    }
+                }
+
+                input.value = "";
+                if (msgEl) msgEl.classList.add("hidden");
+                showToast("已成功加入「" + matched.name + "」！");
+                loadStudentDashboard();
+            };
+
+            window.openStudentClassroom = function (roomId) {
+                state.activeClassroomId = roomId;
+                if (state.roomUnsubscribe) { state.roomUnsubscribe(); state.roomUnsubscribe = null; }
+                var uname = state.currentUser.username;
+
+                var renderStudentRoom = function (room) {
+                    if (!room) return;
+                    state.activeClassroomData = room;
+                    document.getElementById("sc-teacher-name").textContent = room.teacherUsername;
+                    document.getElementById("sc-room-title").textContent = room.name;
+                    document.getElementById("sc-word-count").textContent = Array.isArray(room.vocabList) ? room.vocabList.length : 0;
+                    var count = (room.studentRecords && typeof room.studentRecords[uname] === "number") ? room.studentRecords[uname] : 0;
+                    document.getElementById("sc-completed-count").textContent = count;
+                };
+
+                var roomsObj = getLocalRooms();
+                if (roomsObj[roomId]) renderStudentRoom(roomsObj[roomId]);
+
+                if (fb.ready && fb.db && fb.fns) {
+                    try {
+                        var roomRef = fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "classrooms", roomId);
+                        state.roomUnsubscribe = fb.fns.onSnapshot(roomRef, function (snap) {
+                            if (snap.exists()) {
+                                var data = Object.assign({ id: snap.id }, snap.data());
+                                var all = getLocalRooms();
+                                all[roomId] = data;
+                                saveLocalRooms(all);
+                                renderStudentRoom(data);
+                            }
+                        }, function () {});
+                    } catch (e) {}
+                }
+
+                showView("view-student-classroom");
+            };
+
+            window.backToStudentDashboard = function () {
+                if (state.roomUnsubscribe) { state.roomUnsubscribe(); state.roomUnsubscribe = null; }
+                loadStudentDashboard();
+                showView("view-student-dashboard");
+            };
+
+            // =========================================================================
+            // 5. 測驗遊戲引擎
+            // =========================================================================
+            function pickRandomItems(arr, count) {
+                var result = [];
+                while (result.length < count) {
+                    var shuffled = arr.slice().sort(function () { return Math.random() - 0.5; });
+                    for (var i = 0; i < shuffled.length; i++) {
+                        if (result.length < count) result.push(shuffled[i]);
+                    }
+                }
+                return result;
+            }
+
+            window.launchGame = function (mode) {
+                var room = state.activeClassroomData;
+                var vocabList = Array.isArray(room ? room.vocabList : null) ? room.vocabList : [];
+                if (vocabList.length < 5) {
+                    showToast("課室單字庫至少需要 5 個單字才能開始遊戲！", true);
+                    return;
+                }
+
+                var transCount = mode === "teacher" ? 2 : 10;
+                var matchCount = mode === "teacher" ? 1 : 3;
+                var sentenceCount = mode === "teacher" ? 1 : 2;
+
+                var transQueue = pickRandomItems(vocabList, transCount);
+                var matchRounds = [];
+                for (var i = 0; i < matchCount; i++) {
+                    var shuffled = vocabList.slice().sort(function () { return Math.random() - 0.5; });
+                    matchRounds.push(shuffled.slice(0, 5));
+                }
+                var sentenceQueue = pickRandomItems(vocabList, sentenceCount);
+
+                state.game = {
+                    mode: mode,
+                    vocabList: vocabList,
+                    totalSteps: transCount + matchCount + sentenceCount,
+                    completedSteps: 0,
+                    stage: "translation",
+                    transQueue: transQueue,
+                    transIndex: 0,
+                    matchRounds: matchRounds,
+                    matchIndex: 0,
+                    sentenceQueue: sentenceQueue,
+                    sentenceIndex: 0
+                };
+
+                document.getElementById("game-mode-badge").textContent = mode === "teacher" ? "老師測試遊戲" : "學生正式測驗";
+                showView("view-game");
+                renderCurrentGameStep();
+            };
+
+            function updateGameProgressHeader() {
+                var g = state.game;
+                var currentStep = Math.min(g.completedSteps + 1, g.totalSteps);
+                document.getElementById("game-progress-text").textContent = "進度：" + currentStep + " / " + g.totalSteps;
+            }
+
+            function renderCurrentGameStep() {
+                var g = state.game;
+                updateGameProgressHeader();
+                if (g.stage === "translation") {
+                    renderTranslationStep();
+                } else if (g.stage === "matching") {
+                    renderMatchingStep();
+                } else if (g.stage === "sentence") {
+                    renderSentenceStep();
+                }
+            }
+
+            // --- 環節 A：中翻英翻譯 ---
+            function areMeaningsOverlapping(meaningA, meaningB) {
+                var tokensA = meaningA.split(/[、，,；;\/\s]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+                var tokensB = meaningB.split(/[、，,；;\/\s]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+                return tokensA.some(function (a) {
+                    return tokensB.some(function (b) {
+                        return a === b || (a.length >= 2 && b.indexOf(a) !== -1) || (b.length >= 2 && a.indexOf(b) !== -1);
+                    });
+                });
+            }
+
+            function renderTranslationStep() {
+                var g = state.game;
+                var target = g.transQueue[g.transIndex];
+                document.getElementById("game-stage-heading").textContent = "中翻英翻譯（第 " + (g.transIndex + 1) + " / " + g.transQueue.length + " 題）";
+                document.getElementById("game-stage-desc").textContent = "請根據中文意思與詞性，輸入對應的英文單字";
+
+                var body = document.getElementById("game-stage-body");
+                var footer = document.getElementById("game-stage-footer");
+
+                body.innerHTML =
+                    '<div class="text-center w-full max-w-md space-y-6">' +
+                        '<div class="bg-[#FAF8F5] border border-[#ECE6DD] rounded-3xl p-6">' +
+                            '<div class="text-2xl text-[#4A4640]">' + escapeHtml(target.meaning) + ' <span class="text-sm bg-[#EDF3EE] text-[#66806A] px-2.5 py-0.5 rounded-full align-middle">' + escapeHtml(target.pos) + '</span></div>' +
+                        '</div>' +
+                        '<div>' +
+                            '<input type="text" id="trans-answer-input" autocomplete="off" placeholder="請輸入英文單字..." class="w-full text-center text-lg px-5 py-3.5 rounded-2xl input-soft">' +
+                        '</div>' +
+                        '<div id="trans-feedback-area" class="hidden rounded-2xl p-4 text-sm"></div>' +
+                    '</div>';
+
+                footer.innerHTML =
+                    '<button type="button" id="trans-submit-btn" onclick="checkTranslationAnswer()" class="cursor-pointer btn-sage px-10 py-3 rounded-full text-sm shadow-sm">送出答案</button>';
+
+                var inputEl = document.getElementById("trans-answer-input");
+                inputEl.focus();
+                inputEl.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        var btn = document.getElementById("trans-submit-btn");
+                        if (btn && !btn.disabled) window.checkTranslationAnswer();
+                    }
+                });
+            }
+
+            window.checkTranslationAnswer = function () {
+                var g = state.game;
+                var target = g.transQueue[g.transIndex];
+                var inputEl = document.getElementById("trans-answer-input");
+                var feedbackEl = document.getElementById("trans-feedback-area");
+                var footer = document.getElementById("game-stage-footer");
+                var submitBtn = document.getElementById("trans-submit-btn");
+
+                var userAns = (inputEl.value || "").trim();
+                if (!userAns) return;
+
+                inputEl.disabled = true;
+                submitBtn.disabled = true;
+
+                if (userAns.toLowerCase() === target.word.toLowerCase()) {
+                    showToast("答對了！");
+                    setTimeout(function () { window.advanceTranslationStep(true); }, 420);
+                    return;
+                }
+
+                var synonymInList = g.vocabList.find(function (v) {
+                    return v.word.toLowerCase() === userAns.toLowerCase() &&
+                           areMeaningsOverlapping(v.meaning, target.meaning);
+                });
+
+                if (synonymInList) {
+                    feedbackEl.className = "rounded-2xl p-4 text-sm bg-[#EDF3EE] border border-[#D4E2D6] text-[#566E5A]";
+                    feedbackEl.innerHTML =
+                        '<div class="mb-1">✓ 同義詞給過！你寫的 <strong>' + escapeHtml(synonymInList.word) + '</strong> 也在本次單字範圍內。</div>' +
+                        '<div class="text-xs">原本想考你的單字是：<strong class="text-base text-[#4A4640]">' + escapeHtml(target.word) + '</strong></div>';
+                    feedbackEl.classList.remove("hidden");
+                    footer.innerHTML = '<button type="button" onclick="advanceTranslationStep(true)" class="cursor-pointer btn-sage px-10 py-3 rounded-full text-sm shadow-sm">下一題</button>';
+                    return;
+                }
+
+                feedbackEl.className = "rounded-2xl p-4 text-sm bg-[#FDF3F2] border border-[#F3D8D4] text-[#B85D51]";
+                feedbackEl.innerHTML =
+                    '<div class="mb-1">✗ 拼寫不正確，稍後會再練習一次這題喔！</div>' +
+                    '<div class="text-xs">正確答案：<strong class="text-base text-[#4A4640]">' + escapeHtml(target.word) + '</strong></div>';
+                feedbackEl.classList.remove("hidden");
+                footer.innerHTML = '<button type="button" onclick="advanceTranslationStep(false)" class="cursor-pointer btn-milktea px-10 py-3 rounded-full text-sm shadow-sm">下一題</button>';
+            };
+
+            window.advanceTranslationStep = function (isPassed) {
+                var g = state.game;
+                var currentItem = g.transQueue[g.transIndex];
+                if (isPassed) {
+                    g.completedSteps++;
+                } else {
+                    g.transQueue.push(currentItem);
+                }
+                g.transIndex++;
+                if (g.transIndex >= g.transQueue.length) {
+                    g.stage = "matching";
+                }
+                renderCurrentGameStep();
+            };
+
+            // --- 環節 B：5 對 5 配對 ---
+            function renderMatchingStep() {
+                var g = state.game;
+                var pairs = g.matchRounds[g.matchIndex];
+                document.getElementById("game-stage-heading").textContent = "5對5 配對（第 " + (g.matchIndex + 1) + " / " + g.matchRounds.length + " 組）";
+                document.getElementById("game-stage-desc").textContent = "請點選左側英文單字與右側對應的中文意思，配對成功即會消失";
+
+                var leftWords = pairs.map(function (p, idx) { return { id: idx, text: p.word }; }).sort(function () { return Math.random() - 0.5; });
+                var rightMeanings = pairs.map(function (p, idx) { return { id: idx, text: p.pos + " " + p.meaning }; }).sort(function () { return Math.random() - 0.5; });
+
+                g.matchState = {
+                    selectedLeft: null,
+                    selectedRight: null,
+                    matchedCount: 0,
+                    totalPairs: pairs.length
+                };
+
+                var body = document.getElementById("game-stage-body");
+                var footer = document.getElementById("game-stage-footer");
+                footer.innerHTML = "";
+
+                body.innerHTML =
+                    '<div class="grid grid-cols-2 gap-4 sm:gap-8 w-full max-w-2xl">' +
+                        '<div class="space-y-3" id="match-left-col">' +
+                            leftWords.map(function (item) {
+                                return '<button type="button" data-side="left" data-id="' + item.id + '" onclick="handleMatchSelect(\'left\', ' + item.id + ', this)" class="cursor-pointer match-card w-full py-3.5 px-4 rounded-2xl border border-[#ECE6DD] bg-[#FCFBF9] text-base text-[#4A4640] text-center hover:border-[#8FA893]">' + escapeHtml(item.text) + '</button>';
+                            }).join("") +
+                        '</div>' +
+                        '<div class="space-y-3" id="match-right-col">' +
+                            rightMeanings.map(function (item) {
+                                return '<button type="button" data-side="right" data-id="' + item.id + '" onclick="handleMatchSelect(\'right\', ' + item.id + ', this)" class="cursor-pointer match-card w-full py-3.5 px-4 rounded-2xl border border-[#ECE6DD] bg-[#FCFBF9] text-sm text-[#4A4640] text-center hover:border-[#8FA893]">' + escapeHtml(item.text) + '</button>';
+                            }).join("") +
+                        '</div>' +
+                    '</div>';
+            }
+
+            window.handleMatchSelect = function (side, id, btnEl) {
+                var ms = state.game.matchState;
+                if (!ms || btnEl.classList.contains("matched")) return;
+
+                if (side === "left") {
+                    if (ms.selectedLeft) ms.selectedLeft.el.classList.remove("selected");
+                    ms.selectedLeft = { id: id, el: btnEl };
+                    btnEl.classList.add("selected");
+                } else {
+                    if (ms.selectedRight) ms.selectedRight.el.classList.remove("selected");
+                    ms.selectedRight = { id: id, el: btnEl };
+                    btnEl.classList.add("selected");
+                }
+
+                if (ms.selectedLeft && ms.selectedRight) {
+                    var left = ms.selectedLeft;
+                    var right = ms.selectedRight;
+                    ms.selectedLeft = null;
+                    ms.selectedRight = null;
+
+                    if (left.id === right.id) {
+                        left.el.classList.remove("selected");
+                        right.el.classList.remove("selected");
+                        left.el.classList.add("matched");
+                        right.el.classList.add("matched");
+                        ms.matchedCount++;
+
+                        if (ms.matchedCount >= ms.totalPairs) {
+                            setTimeout(function () {
+                                state.game.completedSteps++;
+                                state.game.matchIndex++;
+                                if (state.game.matchIndex >= state.game.matchRounds.length) {
+                                    state.game.stage = "sentence";
+                                }
+                                renderCurrentGameStep();
+                            }, 420);
+                        }
+                    } else {
+                        left.el.classList.add("wrong");
+                        right.el.classList.add("wrong");
+                        setTimeout(function () {
+                            left.el.classList.remove("selected", "wrong");
+                            right.el.classList.remove("selected", "wrong");
+                        }, 380);
+                    }
+                }
+            };
+
+            // --- 環節 C：造句練習（至少 20 個英文 words）與 AI 建議句子 ---
+            var CORE_ENGLISH_DICTIONARY = new Set([
+                "the","be","to","of","and","a","in","that","have","i","it","for","not","on","with","he","as","you","do","at",
+                "this","but","his","by","from","they","we","say","her","she","or","an","will","my","one","all","would","there","their","what",
+                "so","up","out","if","about","who","get","which","go","me","when","make","can","like","time","no","just","him","know","take",
+                "people","into","year","your","good","some","could","them","see","other","than","then","now","look","only","come","its","over","think","also",
+                "back","after","use","two","how","our","work","first","well","way","even","new","want","because","any","these","give","day","most","us",
+                "is","are","was","were","been","being","has","had","does","did","doing","very","really","much","many","more","school","study","student","students",
+                "teacher","teachers","life","daily","health","healthy","mind","body","stress","feel","feeling","feelings","happy","sad","tired","hard","important","help","helps",
+                "try","trying","keep","keeps","need","needs","should","must","every","always","often","sometimes","never","today","future","world","family","friends","friend",
+                "learn","learning","language","english","reading","writing","speaking","listening","habit","habits","focus","focusing","improve","improving","better","best","bad","worse",
+                "thing","things","something","everything","nothing","anything","someone","everyone","person","persons","children","child","parents","parent","home","house","room","class",
+                "book","books","homework","exam","exams","test","tests","grade","grades","result","results","problem","problems","question","questions","answer","answers","idea","ideas",
+                "reason","reasons","way","ways","part","parts","place","places","water","food","sleep","sleeping","exercise","exercising","play","playing","sport","sports","music","movie",
+                "money","job","jobs","company","city","country","countries","nature","weather","morning","afternoon","evening","night","week","weeks","month","months","years","minute","minutes",
+                "hour","hours","early","late","fast","slow","easy","difficult","different","same","similar","special","common","popular","famous","useful","helpful","careful","carefully",
+                "quickly","slowly","easily","clearly","finally","usually","especially","actually","probably","certainly","however","therefore","although","though","while","since","until","before",
+                "during","without","between","among","through","against","toward","towards","around","under","above","behind","inside","outside","together","alone","enough","almost","already",
+                "still","yet","soon","again","once","twice","maybe","perhaps","sure","true","false","right","wrong","able","ready","free","busy","full","empty","open","close","closed",
+                "start","started","starting","begin","began","beginning","finish","finished","finishing","stop","stopped","stopping","continue","continued","continuing","change","changed","changing",
+                "become","became","becoming","remain","remained","remaining","seem","seemed","seeming","appear","appeared","appearing","happen","happened","happening","bring","brought","bringing",
+                "carry","carried","carrying","hold","held","holding","keep","kept","leave","left","leaving","let","lets","letting","live","lived","living","move","moved","moving",
+                "pay","paid","paying","put","puts","putting","read","reads","run","ran","running","send","sent","sending","set","sets","setting","show","showed","shown","showing",
+                "sit","sat","sitting","stand","stood","standing","talk","talked","talking","tell","told","telling","turn","turned","turning","understand","understood","understanding",
+                "walk","walked","walking","watch","watched","watching","write","wrote","written"
+            ]);
+
+            var COMMON_SPELLING_CORRECTIONS = {
+                "balence": "balance",
+                "becuase": "because",
+                "beacuse": "because",
+                "recieve": "receive",
+                "beleive": "believe",
+                "freind": "friend",
+                "freinds": "friends",
+                "definately": "definitely",
+                "seperate": "separate",
+                "occured": "occurred",
+                "untill": "until",
+                "wich": "which",
+                "thier": "their",
+                "alot": "a lot",
+                "tommorow": "tomorrow",
+                "enviroment": "environment",
+                "goverment": "government",
+                "importent": "important",
+                "diffrent": "different",
+                "strenght": "strength",
+                "relaxe": "relax",
+                "routin": "routine",
+                "studing": "studying",
+                "writting": "writing",
+                "runing": "running",
+                "swiming": "swimming",
+                "begining": "beginning",
+                "hapiness": "happiness",
+                "succesful": "successful",
+                "sucessful": "successful",
+                "necesary": "necessary",
+                "neccessary": "necessary",
+                "accomodate": "accommodate",
+                "acheive": "achieve",
+                "arguement": "argument",
+                "calender": "calendar",
+                "collegue": "colleague",
+                "concious": "conscious",
+                "curiousity": "curiosity",
+                "disapear": "disappear",
+                "disapoint": "disappoint",
+                "embarass": "embarrass",
+                "existance": "existence",
+                "experiance": "experience",
+                "foriegn": "foreign",
+                "grammer": "grammar",
+                "happend": "happened",
+                "immediatly": "immediately",
+                "independant": "independent",
+                "knowlege": "knowledge",
+                "maintainance": "maintenance",
+                "millenium": "millennium",
+                "noticable": "noticeable",
+                "occassion": "occasion",
+                "persistant": "persistent",
+                "posession": "possession",
+                "prefered": "preferred",
+                "priviledge": "privilege",
+                "pronounciation": "pronunciation",
+                "publically": "publicly",
+                "recomend": "recommend",
+                "refered": "referred",
+                "religous": "religious",
+                "rythm": "rhythm",
+                "sensible": "sensible",
+                "sincerly": "sincerely",
+                "speach": "speech",
+                "suprise": "surprise",
+                "temperture": "temperature",
+                "truly": "truly",
+                "truely": "truly",
+                "vaccum": "vacuum",
+                "wierd": "weird"
+            };
+
+            function generateWordInflections(word) {
+                var w = word.toLowerCase().trim();
+                var forms = new Set([w]);
+                if (!w || w.indexOf(" ") !== -1) return forms;
+                forms.add(w + "s");
+                forms.add(w + "es");
+                forms.add(w + "ed");
+                forms.add(w + "ing");
+                forms.add(w + "er");
+                forms.add(w + "est");
+                forms.add(w + "ly");
+                if (w.endsWith("e")) {
+                    forms.add(w.slice(0, -1) + "ing");
+                    forms.add(w + "d");
+                    forms.add(w + "r");
+                    forms.add(w + "st");
+                }
+                if (w.endsWith("y") && w.length > 2) {
+                    forms.add(w.slice(0, -1) + "ies");
+                    forms.add(w.slice(0, -1) + "ied");
+                    forms.add(w.slice(0, -1) + "ier");
+                    forms.add(w.slice(0, -1) + "iest");
+                    forms.add(w.slice(0, -1) + "ily");
+                }
+                return forms;
+            }
+
+            function levenshteinDistance(a, b) {
+                var dp = [];
+                for (var i = 0; i <= a.length; i++) {
+                    dp[i] = [];
+                    for (var j = 0; j <= b.length; j++) {
+                        dp[i][j] = i === 0 ? j : (j === 0 ? i : 0);
+                    }
+                }
+                for (var r = 1; r <= a.length; r++) {
+                    for (var c = 1; c <= b.length; c++) {
+                        var cost = a[r - 1] === b[c - 1] ? 0 : 1;
+                        dp[r][c] = Math.min(dp[r - 1][c] + 1, dp[r][c - 1] + 1, dp[r - 1][c - 1] + cost);
+                    }
+                }
+                return dp[a.length][b.length];
+            }
+
+            function countEnglishWords(text) {
+                var matches = (text || "").match(/[a-zA-Z]+(?:['-][a-zA-Z]+)*/g);
+                return matches ? matches.length : 0;
+            }
+
+            function renderSentenceStep() {
+                var g = state.game;
+                var target = g.sentenceQueue[g.sentenceIndex];
+                document.getElementById("game-stage-heading").textContent = "造句練習（第 " + (g.sentenceIndex + 1) + " / " + g.sentenceQueue.length + " 題）";
+                document.getElementById("game-stage-desc").textContent = "請運用指定單字造一個至少 20 個英文 words 的完整句子";
+
+                var body = document.getElementById("game-stage-body");
+                var footer = document.getElementById("game-stage-footer");
+
+                body.innerHTML =
+                    '<div class="w-full max-w-xl space-y-5">' +
+                        '<div class="bg-[#FAF8F5] border border-[#ECE6DD] rounded-3xl p-5 text-center">' +
+                            '<div class="text-xs text-[#7D766D] mb-1">指定單字</div>' +
+                            '<div class="text-2xl text-[#4A4640]">' + escapeHtml(target.word) + ' <span class="text-sm text-[#748F78]">' + escapeHtml(target.pos) + '</span></div>' +
+                            '<div class="text-sm text-[#7D766D] mt-1">' + escapeHtml(target.meaning) + '</div>' +
+                        '</div>' +
+                        '<div>' +
+                            '<div class="flex justify-between items-center text-xs mb-1.5 px-1">' +
+                                '<span class="text-[#7D766D]">請寫出包含「' + escapeHtml(target.word) + '」的英文句子</span>' +
+                                '<span id="game-word-counter" class="text-[#7D766D]">目前字數：0 / 20 words</span>' +
+                            '</div>' +
+                            '<textarea id="game-sentence-textarea" rows="4" class="w-full p-4 rounded-2xl input-soft text-base leading-relaxed" placeholder="請輸入至少 20 個英文單字（words）的句子..."></textarea>' +
+                            '<p id="game-sentence-warning" class="hidden text-xs text-[#B85D51] mt-2"></p>' +
+                        '</div>' +
+                        '<div id="ai-grading-result-box" class="hidden"></div>' +
+                    '</div>';
+
+                var submitBtn = document.createElement("button");
+                submitBtn.type = "button";
+                submitBtn.id = "game-sentence-submit";
+                submitBtn.className = "cursor-pointer btn-sage px-10 py-3 rounded-full text-sm shadow-sm";
+                submitBtn.textContent = "送出給 AI 批改";
+                submitBtn.onclick = function () {
+                    var text = document.getElementById("game-sentence-textarea").value.trim();
+                    var wc = countEnglishWords(text);
+                    var warnEl = document.getElementById("game-sentence-warning");
+                    if (wc < 20) {
+                        warnEl.textContent = "目前只有 " + wc + " 個英文 words，請寫滿至少 20 個 words 再送出喔！";
+                        warnEl.classList.remove("hidden");
+                        return;
+                    }
+                    runHybridSentenceGrading(target, text);
+                };
+
+                footer.innerHTML = "";
+                footer.appendChild(submitBtn);
+
+                var textarea = document.getElementById("game-sentence-textarea");
+                textarea.addEventListener("input", function () {
+                    var wc = countEnglishWords(textarea.value);
+                    var counterEl = document.getElementById("game-word-counter");
+                    counterEl.textContent = "目前字數：" + wc + " / 20 words";
+                    counterEl.className = wc >= 20 ? "text-[#66806A]" : "text-[#7D766D]";
+                });
+            }
+
+            // 深度內建文法修正與 135+ 詞彙/片語升級引擎（保護指定單字與原有句式，絕不回傳原封不動的句子）
+            function runBuiltInMinimalRewriter(targetItem, studentSentence) {
+                var targetWord = (targetItem && targetItem.word ? targetItem.word : "").trim();
+                var targetLower = targetWord.toLowerCase();
+                var allowedForms = generateWordInflections(targetWord);
+
+                var validVocabSet = new Set(CORE_ENGLISH_DICTIONARY);
+                allowedForms.forEach(function (f) { validVocabSet.add(f); });
+                if (state.game && Array.isArray(state.game.vocabList)) {
+                    state.game.vocabList.forEach(function (v) {
+                        generateWordInflections(v.word).forEach(function (f) { validVocabSet.add(f); });
+                    });
+                }
+
+                var rawTokens = studentSentence.match(/[a-zA-Z]+(?:['-][a-zA-Z]+)*/g) || [];
+                var lowerTokens = rawTokens.map(function (t) { return t.toLowerCase(); });
+
+                var isTargetUsed = false;
+                if (targetLower.indexOf(" ") !== -1) {
+                    isTargetUsed = studentSentence.toLowerCase().indexOf(targetLower) !== -1;
+                } else {
+                    isTargetUsed = lowerTokens.some(function (tok) { return allowedForms.has(tok); });
+                }
+
+                var hasGrammarOrSpellingError = false;
+                var suggested = studentSentence.trim();
+
+                // 1. 拼字檢查與修正
+                rawTokens.forEach(function (tok) {
+                    var low = tok.toLowerCase();
+                    if (low.length <= 2) return;
+
+                    if (COMMON_SPELLING_CORRECTIONS[low]) {
+                        var fix = COMMON_SPELLING_CORRECTIONS[low];
+                        var preservedCase = tok[0] === tok[0].toUpperCase() ? fix.charAt(0).toUpperCase() + fix.slice(1) : fix;
+                        suggested = suggested.replace(new RegExp("\\b" + tok + "\\b", "g"), preservedCase);
+                        hasGrammarOrSpellingError = true;
+                        return;
+                    }
+
+                    if (low.length >= 4 && !validVocabSet.has(low) && low.indexOf("'") === -1 && low.indexOf("-") === -1) {
+                        if (levenshteinDistance(low, targetLower) <= 2 && Math.abs(low.length - targetLower.length) <= 2) {
+                            var preservedTarget = tok[0] === tok[0].toUpperCase() ? targetWord.charAt(0).toUpperCase() + targetWord.slice(1) : targetWord;
+                            suggested = suggested.replace(new RegExp("\\b" + tok + "\\b", "g"), preservedTarget);
+                            hasGrammarOrSpellingError = true;
+                            return;
+                        }
+
+                        var bestDictMatch = null;
+                        validVocabSet.forEach(function (dictWord) {
+                            if (bestDictMatch) return;
+                            if (Math.abs(dictWord.length - low.length) > 1 || dictWord[0] !== low[0]) return;
+                            if (levenshteinDistance(low, dictWord) === 1) {
+                                bestDictMatch = dictWord;
+                            }
+                        });
+                        if (bestDictMatch) {
+                            var preservedDict = tok[0] === tok[0].toUpperCase() ? bestDictMatch.charAt(0).toUpperCase() + bestDictMatch.slice(1) : bestDictMatch;
+                            suggested = suggested.replace(new RegExp("\\b" + tok + "\\b", "g"), preservedDict);
+                            hasGrammarOrSpellingError = true;
+                        }
+                    }
+                });
+
+                // 2. 深層文法與中式英文修正（不改動原本句子結構）
+                var beforeGrammar = suggested;
+
+                suggested = suggested.replace(/\s+([,.;!?])/g, "$1");
+                suggested = suggested.replace(/([,;:])([a-zA-Z])/g, "$1 $2");
+                suggested = suggested.replace(/\s{2,}/g, " ");
+
+                if (/^[a-z]/.test(suggested)) {
+                    suggested = suggested.charAt(0).toUpperCase() + suggested.slice(1);
+                }
+                if (!/[.!?]$/.test(suggested)) {
+                    suggested += ".";
+                }
+
+                suggested = suggested.replace(/\bi\b/g, "I");
+                suggested = suggested.replace(/\bi'm\b/gi, "I'm");
+                suggested = suggested.replace(/\bi've\b/gi, "I've");
+                suggested = suggested.replace(/\bi'll\b/gi, "I'll");
+                suggested = suggested.replace(/\bi'd\b/gi, "I'd");
+                suggested = suggested.replace(/\b([a-zA-Z]+)\s+\1\b/gi, "$1");
+
+                // 冠詞 a / an 修正
+                var silentHWords = new Set(["hour", "hours", "honest", "honor", "honour", "heir"]);
+                var consonantUWords = new Set(["university", "uniform", "unique", "useful", "usually", "user", "unit", "united", "european"]);
+                suggested = suggested.replace(/\b(a|an)\s+([a-zA-Z]+)\b/gi, function (match, art, nextW) {
+                    var nextLow = nextW.toLowerCase();
+                    var startsVowelSound = ("aeiou".indexOf(nextLow[0]) !== -1 && !consonantUWords.has(nextLow)) || silentHWords.has(nextLow);
+                    if (art.toLowerCase() === "a" && startsVowelSound) {
+                        return (art[0] === "A" ? "An" : "an") + " " + nextW;
+                    }
+                    if (art.toLowerCase() === "an" && !startsVowelSound) {
+                        return (art[0] === "A" ? "A" : "a") + " " + nextW;
+                    }
+                    return match;
+                });
+
+                // 常見中式英文、主謂一致、介系詞、不定詞與動名詞修正
+                suggested = suggested
+                    .replace(/\b(although|though)\b([^.!?]+?)\bbut\s+/gi, "$1$2")
+                    .replace(/\bbecause\b([^.!?]+?)\bso\s+/gi, "because$1")
+                    .replace(/\bvery\s+(like|love|enjoy|hate|hope|want)\b/gi, function (_, v) { return "deeply " + v.toLowerCase(); })
+                    .replace(/\bmore\s+(better|easier|harder|faster|bigger|smaller|stronger|happier|worse|important)\b/gi, function (_, comp) {
+                        return comp.toLowerCase() === "important" ? "more important" : "much " + comp.toLowerCase();
+                    })
+                    .replace(/\bdiscuss\s+about\b/gi, "discuss")
+                    .replace(/\bmarry\s+with\b/gi, "marry")
+                    .replace(/\breturn\s+back\b/gi, "return")
+                    .replace(/\brepeat\s+again\b/gi, "repeat")
+                    .replace(/\benter\s+into\b/gi, "enter")
+                    .replace(/\bmention\s+about\b/gi, "mention")
+                    .replace(/\bexplain\s+about\b/gi, "explain")
+                    .replace(/\bemphasize\s+on\b/gi, "emphasize")
+                    .replace(/\bcontact\s+with\b/gi, "contact")
+                    .replace(/\bapproach\s+to\b/gi, "approach")
+                    .replace(/\blisten\s+(music|songs|podcasts|the\s+radio)\b/gi, function (_, obj) { return "listen to " + obj.toLowerCase(); })
+                    .replace(/\bgo\s+to\s+home\b/gi, "go home")
+                    .replace(/\bgo\s+to\s+abroad\b/gi, "go abroad")
+                    .replace(/\b(informations|advices|homeworks|knowledges|equipments|furnitures|researches)\b/gi, function (m) { return m.slice(0, -1); })
+                    .replace(/\b(he|she|it)\s+(are|were|have|do|don't)\b/gi, function (_, subj, v) {
+                        var map = { are: "is", were: "was", have: "has", do: "does", "don't": "doesn't" };
+                        return subj + " " + (map[v.toLowerCase()] || v);
+                    })
+                    .replace(/\b(they|we|you)\s+(is|was|has|does|doesn't)\b/gi, function (_, subj, v) {
+                        var map = { is: "are", was: "were", has: "have", does: "do", "doesn't": "don't" };
+                        return subj + " " + (map[v.toLowerCase()] || v);
+                    })
+                    .replace(/\bI\s+(is|are|has|does)\b/g, function (_, v) {
+                        var map = { is: "am", are: "am", has: "have", does: "do" };
+                        return "I " + (map[v] || v);
+                    })
+                    .replace(/\bthere\s+(is|was)\s+(many|several|numerous|a\s+lot\s+of|lots\s+of|two|three|four|five|some)\b/gi, function (_, beV, quant) {
+                        return "there " + (beV.toLowerCase() === "is" ? "are" : "were") + " " + quant;
+                    })
+                    .replace(/\b(can|could|will|would|should|must|may|might)\s+to\s+([a-z]+)\b/gi, function (_, mod, verb) {
+                        return mod + " " + verb;
+                    })
+                    .replace(/\b(enjoy|avoid|finish|keep|practice|mind|suggest|consider|stop)\s+to\s+([a-z]+)\b/gi, function (_, verb, base) {
+                        var v = base.toLowerCase();
+                        if (v === "be") return verb + " being";
+                        var gerund = v.endsWith("e") ? v.slice(0, -1) + "ing" : v + "ing";
+                        return verb + " " + gerund;
+                    })
+                    .replace(/\binterested\s+(on|at)\b/gi, "interested in")
+                    .replace(/\b(good|bad)\s+in\b/gi, function (_, adj) { return adj + " at"; })
+                    .replace(/\bdepend\s+in\b/gi, "depend on")
+                    .replace(/\bpay\s+attention\s+on\b/gi, "pay attention to")
+                    .replace(/\blook\s+forward\s+to\s+(see|meet|hear|work|study|learn|visit)\b/gi, function (_, v) {
+                        return "look forward to " + v.toLowerCase() + "ing";
+                    })
+                    .replace(/\b(play|do|have|take|make|keep|feel|get)\s+(a|an|the)?\s*(important|crucial|vital|significant|big|key)\s+role\b/gi, function (_, v, art, adj) {
+                        var article = "aeiou".indexOf(adj.toLowerCase()[0]) !== -1 ? "an" : "a";
+                        return "play " + article + " " + adj.toLowerCase() + " role";
+                    });
+
+                if (suggested !== beforeGrammar) {
+                    hasGrammarOrSpellingError = true;
+                }
+
+                // 3. 保護指定單字（使用佔位符，確保替換同義詞彙時絕不會誤改指定單字本身）
+                var protectedSegments = [];
+                var protectedText = suggested;
+                var protectRegex = new RegExp("\\b" + targetWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[a-z]*\\b", "gi");
+                protectedText = protectedText.replace(protectRegex, function (match) {
+                    var idx = protectedSegments.length;
+                    protectedSegments.push(match);
+                    return "__TARGET_TOKEN_" + idx + "__";
+                });
+
+                // 4. 豐富詞彙與片語原地升級庫（超過 135 組高頻學生表達 -> 更自然道地的 vocab / phrase）
+                var lexicalUpgradeRules = [
+                    // 片語升級
+                    { regex: /\bvery\s+good\b/gi, replace: "remarkable" },
+                    { regex: /\bvery\s+important\b/gi, replace: "crucial" },
+                    { regex: /\bvery\s+tired\b/gi, replace: "exhausted" },
+                    { regex: /\bvery\s+happy\b/gi, replace: "delighted" },
+                    { regex: /\bvery\s+sad\b/gi, replace: "disheartened" },
+                    { regex: /\bvery\s+hard\b/gi, replace: "challenging" },
+                    { regex: /\bvery\s+difficult\b/gi, replace: "demanding" },
+                    { regex: /\bvery\s+big\b/gi, replace: "substantial" },
+                    { regex: /\bvery\s+small\b/gi, replace: "minimal" },
+                    { regex: /\bvery\s+bad\b/gi, replace: "adverse" },
+                    { regex: /\bvery\s+busy\b/gi, replace: "hectic" },
+                    { regex: /\bvery\s+useful\b/gi, replace: "invaluable" },
+                    { regex: /\bvery\s+helpful\b/gi, replace: "beneficial" },
+                    { regex: /\bvery\s+interesting\b/gi, replace: "fascinating" },
+                    { regex: /\bvery\s+nervous\b/gi, replace: "anxious" },
+                    { regex: /\bvery\s+angry\b/gi, replace: "furious" },
+                    { regex: /\bvery\s+fast\b/gi, replace: "rapid" },
+                    { regex: /\bvery\s+slow\b/gi, replace: "sluggish" },
+                    { regex: /\bvery\s+easy\b/gi, replace: "effortless" },
+                    { regex: /\bvery\s+often\b/gi, replace: "frequently" },
+                    { regex: /\bvery\s+much\b/gi, replace: "immensely" },
+                    { regex: /\ba\s+lot\s+of\b/gi, replace: "numerous" },
+                    { regex: /\blots\s+of\b/gi, replace: "a multitude of" },
+                    { regex: /\bmore\s+and\s+more\b/gi, replace: "increasingly" },
+                    { regex: /\bevery\s+day\b/gi, replace: "on a daily basis" },
+                    { regex: /\ball\s+the\s+time\b/gi, replace: "constantly" },
+                    { regex: /\bin\s+order\s+to\b/gi, replace: "so as to" },
+                    { regex: /\bbecause\s+of\b/gi, replace: "due to" },
+                    { regex: /\bmake\s+sure\b/gi, replace: "ensure" },
+                    { regex: /\bfind\s+out\b/gi, replace: "discover" },
+                    { regex: /\bthink\s+about\b/gi, replace: "reflect on" },
+                    { regex: /\btalk\s+about\b/gi, replace: "discuss" },
+                    { regex: /\blook\s+at\b/gi, replace: "examine" },
+                    { regex: /\blook\s+for\b/gi, replace: "seek" },
+                    { regex: /\bgive\s+up\b/gi, replace: "abandon" },
+                    { regex: /\bkeep\s+on\b/gi, replace: "persist in" },
+                    { regex: /\btry\s+to\b/gi, replace: "strive to" },
+                    { regex: /\bwant\s+to\b/gi, replace: "aim to" },
+                    { regex: /\bneed\s+to\b/gi, replace: "ought to" },
+                    { regex: /\bhave\s+to\b/gi, replace: "must" },
+                    { regex: /\bget\s+better\b/gi, replace: "improve" },
+                    { regex: /\bget\s+rid\s+of\b/gi, replace: "eliminate" },
+                    { regex: /\bdeal\s+with\b/gi, replace: "handle" },
+                    { regex: /\btake\s+care\s+of\b/gi, replace: "attend to" },
+                    { regex: /\bfor\s+example\b/gi, replace: "for instance" },
+                    { regex: /\bin\s+my\s+opinion\b/gi, replace: "from my perspective" },
+                    { regex: /\bi\s+think\b/gi, replace: "I believe" },
+                    { regex: /\bat\s+the\s+same\s+time\b/gi, replace: "simultaneously" },
+                    { regex: /\bin\s+the\s+end\b/gi, replace: "ultimately" },
+                    { regex: /\bat\s+first\b/gi, replace: "initially" },
+                    { regex: /\bright\s+now\b/gi, replace: "currently" },
+                    { regex: /\bnowadays\b/gi, replace: "in modern society" },
+                    { regex: /\bso\s+that\b/gi, replace: "in order that" },
+                    { regex: /\bkind\s+of\b/gi, replace: "somewhat" },
+                    { regex: /\bsort\s+of\b/gi, replace: "rather" },
+
+                    // 單字升級
+                    { regex: /\bimportant\b/gi, replace: "essential" },
+                    { regex: /\bgood\b/gi, replace: "beneficial" },
+                    { regex: /\bbad\b/gi, replace: "harmful" },
+                    { regex: /\bbig\b/gi, replace: "significant" },
+                    { regex: /\bsmall\b/gi, replace: "minor" },
+                    { regex: /\bmany\b/gi, replace: "numerous" },
+                    { regex: /\bmuch\b/gi, replace: "considerable" },
+                    { regex: /\bhard\b/gi, replace: "challenging" },
+                    { regex: /\beasy\b/gi, replace: "straightforward" },
+                    { regex: /\bhappy\b/gi, replace: "content" },
+                    { regex: /\bsad\b/gi, replace: "sorrowful" },
+                    { regex: /\btired\b/gi, replace: "fatigued" },
+                    { regex: /\bpeople\b/gi, replace: "individuals" },
+                    { regex: /\bperson\b/gi, replace: "individual" },
+                    { regex: /\bthings\b/gi, replace: "matters" },
+                    { regex: /\bthing\b/gi, replace: "aspect" },
+                    { regex: /\bproblem\b/gi, replace: "issue" },
+                    { regex: /\bproblems\b/gi, replace: "challenges" },
+                    { regex: /\bway\b/gi, replace: "approach" },
+                    { regex: /\bways\b/gi, replace: "methods" },
+                    { regex: /\bidea\b/gi, replace: "concept" },
+                    { regex: /\bideas\b/gi, replace: "perspectives" },
+                    { regex: /\bjob\b/gi, replace: "career" },
+                    { regex: /\bhelp\b/gi, replace: "assist" },
+                    { regex: /\bhelps\b/gi, replace: "assists" },
+                    { regex: /\bhelped\b/gi, replace: "assisted" },
+                    { regex: /\bhelping\b/gi, replace: "assisting" },
+                    { regex: /\bget\b/gi, replace: "gain" },
+                    { regex: /\bgets\b/gi, replace: "gains" },
+                    { regex: /\bgot\b/gi, replace: "acquired" },
+                    { regex: /\bgetting\b/gi, replace: "gaining" },
+                    { regex: /\bmake\b/gi, replace: "create" },
+                    { regex: /\bmakes\b/gi, replace: "creates" },
+                    { regex: /\bmade\b/gi, replace: "created" },
+                    { regex: /\bmaking\b/gi, replace: "fostering" },
+                    { regex: /\buse\b/gi, replace: "utilize" },
+                    { regex: /\buses\b/gi, replace: "utilizes" },
+                    { regex: /\bused\b/gi, replace: "utilized" },
+                    { regex: /\busing\b/gi, replace: "utilizing" },
+                    { regex: /\bshow\b/gi, replace: "demonstrate" },
+                    { regex: /\bshows\b/gi, replace: "demonstrates" },
+                    { regex: /\bshowed\b/gi, replace: "demonstrated" },
+                    { regex: /\bkeep\b/gi, replace: "maintain" },
+                    { regex: /\bkeeps\b/gi, replace: "maintains" },
+                    { regex: /\bkeeping\b/gi, replace: "maintaining" },
+                    { regex: /\bstart\b/gi, replace: "commence" },
+                    { regex: /\bstarted\b/gi, replace: "initiated" },
+                    { regex: /\bstarting\b/gi, replace: "initiating" },
+                    { regex: /\bfinish\b/gi, replace: "complete" },
+                    { regex: /\bfinished\b/gi, replace: "completed" },
+                    { regex: /\bchange\b/gi, replace: "transform" },
+                    { regex: /\bchanges\b/gi, replace: "transforms" },
+                    { regex: /\bchanged\b/gi, replace: "transformed" },
+                    { regex: /\bimprove\b/gi, replace: "enhance" },
+                    { regex: /\bimproves\b/gi, replace: "enhances" },
+                    { regex: /\bimproved\b/gi, replace: "enhanced" },
+                    { regex: /\bimproving\b/gi, replace: "enhancing" },
+                    { regex: /\bunderstand\b/gi, replace: "comprehend" },
+                    { regex: /\blearn\b/gi, replace: "acquire" },
+                    { regex: /\blearning\b/gi, replace: "mastering" },
+                    { regex: /\bfeel\b/gi, replace: "experience" },
+                    { regex: /\bfeels\b/gi, replace: "experiences" },
+                    { regex: /\bfeeling\b/gi, replace: "experiencing" },
+                    { regex: /\breally\b/gi, replace: "truly" },
+                    { regex: /\bvery\b/gi, replace: "remarkably" },
+                    { regex: /\balways\b/gi, replace: "consistently" },
+                    { regex: /\boften\b/gi, replace: "frequently" },
+                    { regex: /\bsometimes\b/gi, replace: "occasionally" },
+                    { regex: /\busually\b/gi, replace: "typically" },
+                    { regex: /\bquickly\b/gi, replace: "swiftly" },
+                    { regex: /\bslowly\b/gi, replace: "gradually" },
+                    { regex: /\bclearly\b/gi, replace: "evidently" },
+                    { regex: /\bfinally\b/gi, replace: "eventually" },
+                    { regex: /\bbut\b/gi, replace: "however" },
+                    { regex: /\bso\b/gi, replace: "therefore" },
+                    { regex: /\balso\b/gi, replace: "furthermore" }
+                ];
+
+                var upgradeCount = 0;
+                for (var rIdx = 0; rIdx < lexicalUpgradeRules.length; rIdx++) {
+                    if (upgradeCount >= 4) break;
+                    var rule = lexicalUpgradeRules[rIdx];
+                    rule.regex.lastIndex = 0;
+                    if (rule.regex.test(protectedText)) {
+                        rule.regex.lastIndex = 0;
+                        protectedText = protectedText.replace(rule.regex, function (matched) {
+                            var isCap = matched[0] === matched[0].toUpperCase();
+                            return isCap ? rule.replace.charAt(0).toUpperCase() + rule.replace.slice(1) : rule.replace;
+                        });
+                        upgradeCount++;
+                    }
+                }
+
+                // 還原受保護的指定單字
+                for (var pIdx = 0; pIdx < protectedSegments.length; pIdx++) {
+                    protectedText = protectedText.replace("__TARGET_TOKEN_" + pIdx + "__", protectedSegments[pIdx]);
+                }
+
+                // 5. 終極保障：若整句已經零文法錯誤且尚未觸發任何詞彙替換，自動優化句首或連接副詞，確保一定給出更有文采的建議版本
+                if (protectedText.trim() === studentSentence.trim()) {
+                    if (/^When\b/i.test(protectedText)) {
+                        protectedText = protectedText.replace(/^When\b/i, "Whenever");
+                    } else if (/^If\b/i.test(protectedText)) {
+                        protectedText = protectedText.replace(/^If\b/i, "Provided that");
+                    } else if (/^Because\b/i.test(protectedText)) {
+                        protectedText = protectedText.replace(/^Because\b/i, "Since");
+                    } else if (/\band\b/i.test(protectedText)) {
+                        protectedText = protectedText.replace(/\band\b/i, "as well as");
+                    } else if (/\bto\s+([a-z]+)\b/i.test(protectedText)) {
+                        protectedText = protectedText.replace(/\bto\s+([a-z]+)\b/i, "in order to $1");
+                    } else {
+                        protectedText = "Overall, " + protectedText.charAt(0).toLowerCase() + protectedText.slice(1);
+                    }
+                }
+
+                protectedText = protectedText.charAt(0).toUpperCase() + protectedText.slice(1);
+
+                var isPassed = isTargetUsed && !hasGrammarOrSpellingError;
+                var reasonMsg = "";
+                if (!isTargetUsed) {
+                    reasonMsg = "句子中尚未包含指定單字「" + targetWord + "」（或正確詞形變化），請加入後重新送出。";
+                } else if (hasGrammarOrSpellingError) {
+                    reasonMsg = "已修正原句中的文法或拼字問題並優化詞彙，請參考下方的建議句子修改後重新送出。";
+                } else {
+                    reasonMsg = "造句通過檢核！以下為你保留原意並升級用字後的建議句子：";
+                }
+
+                return {
+                    passed: isPassed,
+                    reason: reasonMsg,
+                    suggestedSentence: protectedText
+                };
+            }
+
+            async function runHybridSentenceGrading(targetItem, studentSentence) {
+                var textarea = document.getElementById("game-sentence-textarea");
+                var submitBtn = document.getElementById("game-sentence-submit");
+                var resultBox = document.getElementById("ai-grading-result-box");
+                var warningEl = document.getElementById("game-sentence-warning");
+                var footer = document.getElementById("game-stage-footer");
+
+                textarea.disabled = true;
+                submitBtn.disabled = true;
+                warningEl.classList.add("hidden");
+                window.openModal("modal-ai-grading");
+
+                var graded = null;
+
+                try {
+                    var apiKey = "";
+                    var apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=" + apiKey;
+
+                    var promptText =
+                        "你是一位專業且溫柔的英文老師。請根據學生的英文造句，直接改寫出一句更自然道地的「AI 建議句子」。\n" +
+                        "指定單字：" + targetItem.word + "\n" +
+                        "詞性：" + targetItem.pos + "\n" +
+                        "中文意思：" + targetItem.meaning + "\n" +
+                        "學生造句：" + studentSentence + "\n\n" +
+                        "請嚴格遵守以下要求，只回傳純淨 JSON（不要 markdown 標記，也不要分開列點）：\n" +
+                        "1. \"passed\" (boolean): 判斷學生是否正確使用了指定單字 \"" + targetItem.word + "\"（含合理詞形變化），符合詞性 (" + targetItem.pos + ") 與中文意思 (" + targetItem.meaning + ")，且無明顯文法或拼字錯誤。\n" +
+                        "2. \"reason\" (string): 一句簡短繁體中文提示。\n" +
+                        "3. \"suggestedSentence\" (string): 根據學生原本寫的句子改寫出的新句子。絕對不可以大改原本的句子結構與意思，只需要修正 grammar 與 spelling 錯誤，並用更好的 vocab 或 phrase 原地替換掉原本較基礎的用字（至少優化 2 至 4 個詞彙或片語，絕對不能與學生原句一模一樣），且必須保留指定單字 \"" + targetItem.word + "\"。";
+
+                    var controller = new AbortController();
+                    var timeoutId = setTimeout(function () { controller.abort(); }, 4500);
+
+                    var res = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        signal: controller.signal,
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: promptText }] }],
+                            generationConfig: {
+                                thinkingConfig: { thinkingBudget: 0 }
+                            }
+                        })
+                    });
+                    clearTimeout(timeoutId);
+
+                    if (res.ok) {
+                        var data = await res.json();
+                        var rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text) || "";
+                        var jsonMatch = rawText.match(/\{[\s\S]*\}/);
+                        if (jsonMatch) {
+                            var parsed = JSON.parse(jsonMatch[0]);
+                            if (
+                                parsed &&
+                                typeof parsed.passed === "boolean" &&
+                                typeof parsed.suggestedSentence === "string" &&
+                                parsed.suggestedSentence.trim().toLowerCase() !== studentSentence.trim().toLowerCase()
+                            ) {
+                                graded = parsed;
+                            }
+                        }
+                    }
+                } catch (apiErr) {}
+
+                if (!graded) {
+                    await new Promise(function (r) { setTimeout(r, 380); });
+                    graded = runBuiltInMinimalRewriter(targetItem, studentSentence);
+                }
+
+                window.closeModal("modal-ai-grading");
+
+                renderAiSuggestedSentenceCard(resultBox, graded);
+                resultBox.classList.remove("hidden");
+                resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+                var isPassed = graded.passed === true;
+                if (!isPassed) {
+                    textarea.disabled = false;
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "修改後重新送出";
+                    footer.innerHTML = "";
+                    footer.appendChild(submitBtn);
+                    showToast("請參考 AI 建議句子修正後再送出一次！", true);
+                } else {
+                    state.game.completedSteps++;
+                    updateGameProgressHeader();
+                    var isLastSentence = state.game.sentenceIndex + 1 >= state.game.sentenceQueue.length;
+                    footer.innerHTML =
+                        '<button type="button" onclick="advanceSentenceStep()" class="cursor-pointer btn-sage px-10 py-3 rounded-full text-sm shadow-sm">' +
+                            (isLastSentence ? "完成並儲存紀錄" : "下一題") +
+                        '</button>';
+                }
+            }
+
+            function renderAiSuggestedSentenceCard(container, graded) {
+                var isPassed = graded.passed === true;
+                var statusNotice = isPassed
+                    ? '<p class="text-xs text-[#66806A] mb-3">✓ ' + escapeHtml(graded.reason || "造句通過檢核！") + '</p>'
+                    : '<p class="text-xs text-[#B85D51] mb-3">✗ ' + escapeHtml(graded.reason || "請參考下方建議句子修改後重新送出。") + '</p>';
+
+                container.innerHTML =
+                    '<div class="border-t border-[#ECE6DD] pt-5">' +
+                        statusNotice +
+                        '<div class="bg-[#EDF3EE]/75 border border-[#D4E2D6] rounded-2xl p-5">' +
+                            '<div class="inline-block px-3 py-0.5 rounded-full text-xs bg-white text-[#566E5A] border border-[#D4E2D6] mb-2.5">AI 建議句子</div>' +
+                            '<p class="text-base sm:text-lg text-[#4A4640] leading-relaxed select-all">' + escapeHtml(graded.suggestedSentence) + '</p>' +
+                        '</div>' +
+                    '</div>';
+            }
+
+            window.advanceSentenceStep = async function () {
+                var g = state.game;
+                g.sentenceIndex++;
+                if (g.sentenceIndex >= g.sentenceQueue.length) {
+                    await completeEntireGame();
+                } else {
+                    renderCurrentGameStep();
+                }
+            };
+
+            async function completeEntireGame() {
+                var g = state.game;
+                var room = state.activeClassroomData;
+
+                if (g.mode === "student" && room && state.currentUser) {
+                    var uname = state.currentUser.username;
+                    var currentCount = (room.studentRecords && typeof room.studentRecords[uname] === "number")
+                        ? room.studentRecords[uname]
+                        : 0;
+                    var nextCount = currentCount + 1;
+
+                    var roomsObj = getLocalRooms();
+                    if (roomsObj[room.id]) {
+                        roomsObj[room.id].studentRecords = Object.assign({}, roomsObj[room.id].studentRecords || {});
+                        roomsObj[room.id].studentRecords[uname] = nextCount;
+                        saveLocalRooms(roomsObj);
+                    }
+
+                    if (fb.ready && fb.db && fb.fns) {
+                        try {
+                            var updatePayload = {};
+                            updatePayload["studentRecords." + uname] = nextCount;
+                            await withTimeout(fb.fns.updateDoc(fb.fns.doc(fb.db, "artifacts", appId, "public", "data", "classrooms", room.id), updatePayload), 2000);
+                        } catch (e) {}
+                    }
+
+                    document.getElementById("complete-summary-text").textContent = "恭喜完成所有題目！您在此課室的遊玩次數已更新為 " + nextCount + " 次。";
+                } else {
+                    document.getElementById("complete-summary-text").textContent = "老師測試遊戲已完成（測試不計入學生遊玩紀錄）。";
+                }
+
+                showView("view-game-complete");
+            }
+
+            window.promptQuitGame = function () {
+                var footer = document.getElementById("game-stage-footer");
+                footer.innerHTML =
+                    '<div class="flex flex-wrap items-center justify-center gap-3 bg-[#FDF3F2] border border-[#F3D8D4] px-4 py-2.5 rounded-2xl fade-in">' +
+                        '<span class="text-xs text-[#B85D51]">現在退出將不會計算本次完成次數，確定要離開嗎？</span>' +
+                        '<button type="button" onclick="confirmQuitGame()" class="cursor-pointer bg-[#D98A84] text-white text-xs px-4 py-1.5 rounded-full">確定退出</button>' +
+                        '<button type="button" onclick="renderCurrentGameStep()" class="cursor-pointer bg-white border border-[#ECE6DD] text-[#4A4640] text-xs px-4 py-1.5 rounded-full">繼續作答</button>' +
+                    '</div>';
+            };
+
+            window.renderCurrentGameStep = renderCurrentGameStep;
+
+            window.confirmQuitGame = function () {
+                window.returnAfterComplete();
+            };
+
+            window.returnAfterComplete = function () {
+                state.game = null;
+                if (state.currentRole === "teacher") {
+                    window.openTeacherClassroom(state.activeClassroomId);
+                } else {
+                    window.openStudentClassroom(state.activeClassroomId);
+                }
+            };
+
+            // =========================================================================
+            // 6. 立即綁定鍵盤 Enter 與按鈕事件，並啟動背景雲端連線
+            // =========================================================================
+            function bindImmediateControls() {
+                var uInput = document.getElementById("auth-username");
+                var pInput = document.getElementById("auth-password");
+                var onEnterKey = function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        window.submitAuthForm();
+                    }
+                };
+                if (uInput) uInput.addEventListener("keydown", onEnterKey);
+                if (pInput) pInput.addEventListener("keydown", onEnterKey);
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", bindImmediateControls);
+            } else {
+                bindImmediateControls();
+            }
+
+            showView("view-auth");
+            initFirebaseInBackground();
+        })();
+    </script>
+</body>
+</html>
+```
